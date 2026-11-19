@@ -1,0 +1,8 @@
+torch
+torchvision
+numpy
+pandas
+pillow
+albumentations>=2.0
+pyyaml
+
