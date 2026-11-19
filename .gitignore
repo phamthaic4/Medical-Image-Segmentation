@@ -9,7 +9,6 @@ runs/
 
 # Jupyter Notebook
 .ipynb_checkpoints/
-*.ipynb
 
 # Python
 __pycache__/
