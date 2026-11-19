@@ -1,0 +1,42 @@
+# Dataset (không push dữ liệu thô)
+data/raw/
+
+# Training artifacts
+runs/
+*.pth
+*.ckpt
+*.log
+
+# Jupyter Notebook
+.ipynb_checkpoints/
+*.ipynb
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+.venv
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+wandb/
+
+# Results (optional - comment out nếu muốn push kết quả)
+# results/*.csv
+# results/figures/
