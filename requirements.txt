@@ -3,6 +3,10 @@ torchvision
 numpy
 pandas
 pillow
+opencv-python-headless
+matplotlib
 albumentations>=2.0
 pyyaml
+ipykernel
+nbconvert
 
