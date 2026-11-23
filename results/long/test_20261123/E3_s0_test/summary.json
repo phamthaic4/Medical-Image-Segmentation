@@ -1,0 +1,21 @@
+{
+  "checkpoint": "/content/recovery_weights/E3_s0.pth",
+  "checkpoint_sha256": "ea937aa584b1af6b92b68c504c0cb40fc592d4cfa1f7939da0a1926accf087e1",
+  "split": "test",
+  "threshold": 0.5,
+  "seed": 0,
+  "img_size": 256,
+  "epoch": 24,
+  "count": 100,
+  "metrics": {
+    "dice": 0.9088079096749425,
+    "iou": 0.8510423062928021,
+    "precision": 0.895846927575767,
+    "recall": 0.9496902444958687,
+    "ms_per_image": 638.5715261100017
+  },
+  "params": 27347393,
+  "timing": "forward only, batch latency divided by batch size; includes first-batch overhead",
+  "device": "cpu",
+  "amp": false
+}

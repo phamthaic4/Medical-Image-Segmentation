@@ -1,0 +1,54 @@
+{
+  "source": "Saved Colab notebook output, first GPU test pass",
+  "device": "Tesla T4",
+  "split": "test",
+  "threshold": 0.5,
+  "img_size": 256,
+  "count_per_seed": 100,
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "aggregate": {
+    "E3": {
+      "dice": {
+        "mean": 0.892345949591448,
+        "std": 0.015058959868766314
+      },
+      "iou": {
+        "mean": 0.827599908305953,
+        "std": 0.02105465257138882
+      },
+      "precision": {
+        "mean": 0.9002822539831201,
+        "std": 0.00393461186614919
+      },
+      "recall": {
+        "mean": 0.9174788621068001,
+        "std": 0.029723990166255414
+      }
+    },
+    "E4": {
+      "dice": {
+        "mean": 0.7947109167060504,
+        "std": 0.015694401354341612
+      },
+      "iou": {
+        "mean": 0.701824633849125,
+        "std": 0.02008655803334656
+      },
+      "precision": {
+        "mean": 0.81879095326333,
+        "std": 0.01323050752742206
+      },
+      "recall": {
+        "mean": 0.8347458359071364,
+        "std": 0.010930953654182536
+      }
+    }
+  },
+  "archive_sha256": "7582504bb411084ff21b76b930445cfa3f84a11f2a45a7214b8b5f74fc2dd8a5",
+  "artifact_status": "Original runtime ended before download; per-image artifacts not yet recovered",
+  "notebook_sha256": "f3d677a1e9d85cfc7cc822e92709bd7f15fd98abf9867dc691974bed4b30fcb5"
+}
