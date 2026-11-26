@@ -1,0 +1,13 @@
+tag,unique_reviewed_cases,denominator
+background_clutter,1,25
+border_crop,4,25
+boundary,11,25
+complex_boundary,3,25
+fold_confusion,5,25
+large,6,25
+low_contrast,4,25
+multiple_lobes,2,25
+remote_FP,1,25
+small,6,25
+specular,19,25
+stalk_confusion,4,25
