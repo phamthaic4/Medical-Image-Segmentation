@@ -1,0 +1,23 @@
+exp: E3_segformer_pre_bcedice
+seed: 0
+data:
+  root: data/raw/Kvasir-SEG
+  splits: data/splits/splits.csv
+  img_size: 256
+  aug: basic
+model:
+  name: segformer_b2_pre
+  checkpoint: nvidia/mit-b2
+loss: bce_dice
+optim:
+  lr: 0.0003
+  weight_decay: 0.0001
+sched:
+  warmup_epochs: 3
+train:
+  epochs: 40
+  batch_size: 4
+  num_workers: 0
+  amp: true
+  early_stop_patience: 15
+  log_every: 20

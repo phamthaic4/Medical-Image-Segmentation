@@ -1,0 +1,26 @@
+id,appearance_tags,review_note,review_scope
+cju15ptjtppz40988odsm9azx,specular;boundary,Raised central lesion with white reflections; E4 seed 0 misses upper-right border.,RGB/GT and seed-0 error maps; appearance only
+cju1dg44i4z3w0801nyz4p6zf,small;border_crop;specular;fold_confusion,Tiny GT strip at left border; both predict a broad upper-left fold instead.,RGB/GT and seed-0 error maps; appearance only
+cju1egh885m1l0855ci1lt37c,small;low_contrast,Low-contrast lower-centre lesion; E4 seed 0 predicts an adjacent patch.,RGB/GT and seed-0 error maps; appearance only
+cju1ewnoh5z030855vpex9uzt,specular;fold_confusion,Raised lesion and stalk/folds; both include surrounding folds.,RGB/GT and seed-0 error maps; appearance only
+cju1fj6axwfp30835ukhuzhw9,boundary;stalk_confusion,Elongated lesion; predictions include lower stalk excluded from GT.,RGB/GT and seed-0 error maps; appearance only
+cju2nsmwjlzyl0993jl80chvz,small;specular,Small raised left lesion; E4 seed 0 has an additional right false positive.,RGB/GT and seed-0 error maps; appearance only
+cju2oi8sq0i2y0801mektzvw8,large;border_crop;complex_boundary,Very large lobulated GT; both miss much of the left region.,RGB/GT and seed-0 error maps; appearance only
+cju2tpfa5uyx408359datxqqj,low_contrast;fold_confusion,Upper-right lesion blends with fold; E4 seed 0 predicts a displaced region.,RGB/GT and seed-0 error maps; appearance only
+cju2uzabhs6er0993x3aaf87p,multiple_lobes;specular,Two visible lobes joined in the resized GT; both miss the larger lower-right lobe.,RGB/GT and seed-0 error maps; appearance only
+cju2z6ez69g4u0801qwt088lw,large;border_crop;specular,Large left lesion; E4 seed 0 misses foreground and includes right fold.,RGB/GT and seed-0 error maps; appearance only
+cju33231uy4gi0993qc7b1jch,boundary;fold_confusion,Notched GT; predictions fill notch and miss a slender upper-right part.,RGB/GT and seed-0 error maps; appearance only
+cju34uhepd3dd0799hs8782ad,small;specular;stalk_confusion,Small round lesion on fold/stalk; E4 seed 0 extends far along the fold.,RGB/GT and seed-0 error maps; appearance only
+cju3xwpgviwlx0871rwm15q7v,specular;remote_FP,Rounded lower-right lesion with highlights; remote false positives.,RGB/GT and seed-0 error maps; appearance only
+cju3y21quj0ir0818kgjagr15,large;border_crop;specular;boundary,Large pale left lesion with washed-out boundary; E4 seed 0 misses border.,RGB/GT and seed-0 error maps; appearance only
+cju5ktjwofed70817eg58ef7u,boundary;specular;stalk_confusion,Central rounded lesion; E3 seed 0 extends downward along fold.,RGB/GT and seed-0 error maps; appearance only
+cju5thdbrjp1108715xdfx356,small;low_contrast,Small oval centre lesion; E4 seed 0 includes adjacent lower tissue.,RGB/GT and seed-0 error maps; appearance only
+cju5xjn5mm78b09871spyqhhr,specular;boundary,Strong white reflection over upper lesion; both miss upper/right GT.,RGB/GT and seed-0 error maps; appearance only
+cju5ymyd8mmdc0801ry3by1xr,small;boundary;specular,Small vertical lower-centre lesion; E4 seed 0 misses bottom and includes left tissue.,RGB/GT and seed-0 error maps; appearance only
+cju77re6fz5bb0817vp9redjg,boundary;specular;background_clutter,Left lesion blends with fold; yellow material and white highlights visible.,RGB/GT and seed-0 error maps; appearance only
+cju7dwe282dc309876rco45ts,large;specular;complex_boundary,Large irregular centre lesion; E4 seed 0 misses upper-right region.,RGB/GT and seed-0 error maps; appearance only
+cju7dxffn2eam0817qxosfwch,multiple_lobes;specular,Two visible vertical lobes joined in the resized GT; both miss upper lobe.,RGB/GT and seed-0 error maps; appearance only
+cju7ey10f2rvf0871bwbi9x82,boundary;specular;stalk_confusion,Central lesion and long lower fold; E3 seed 0 extends downward.,RGB/GT and seed-0 error maps; appearance only
+cju84dsvaklpx098750hp83x4,large;low_contrast;complex_boundary;specular,"Broad irregular lower GT; extensive false negatives, particularly E4 seed 0.",RGB/GT and seed-0 error maps; appearance only
+cju87nkyrnb970801q84m47yt,boundary;specular;fold_confusion,Oval centre lesion; E4 seed 0 includes a broad upper fold.,RGB/GT and seed-0 error maps; appearance only
+cju8c2rqzs5t80850d0zky5dy,large;boundary;specular,Broad lower-right lesion; E4 seed 0 misses left GT and includes upper mucosa.,RGB/GT and seed-0 error maps; appearance only
