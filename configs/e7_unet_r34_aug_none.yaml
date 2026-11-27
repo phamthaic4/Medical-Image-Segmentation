@@ -1,0 +1,6 @@
+# E7 (C phụ trách): ablation augmentation. U-Net-R34 + BCE+Dice, chỉ đổi mức aug ('basic' lấy từ E2). 1 seed.
+# LR: dùng LR tốt nhất của E2 → --set optim.lr=<LR của E2>  (scripts/run_c_queue.py tự làm)
+base: base.yaml
+exp: E7_unet_r34_bcedice_augnone
+data:
+  aug: none

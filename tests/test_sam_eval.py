@@ -9,7 +9,8 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from src.sam_eval import binary_metrics, components, inner_point, jitter_box, make_prompts, mask_to_box, run
+from src.sam_eval import (binary_metrics, components, inner_point, jitter_box, make_prompts, make_variants,
+                          mask_to_box, run, size_group)
 
 
 def _two_blobs():
@@ -57,13 +58,19 @@ class BoxFillPredictor:
     """'SAM giả': tô kín hộp prompt. Đủ để kiểm tra toàn bộ vòng đánh giá mà không cần tải mô hình."""
     n_params = 0
 
-    def predict(self, image, prompts, kind):
+    def predict(self, image, prompts, kind, emb=None):
         out = np.zeros(image.shape[:2], bool)
         for p in prompts:
             if kind.startswith("box"):
                 x0, y0, x1, y1 = map(int, p)
                 out[y0:y1 + 1, x0:x1 + 1] = True
         return out
+
+
+def test_size_group_and_variants():
+    assert [size_group(a) for a in (0.01, 0.049, 0.05, 0.19, 0.2, 0.9)] ==         ["small", "small", "medium", "medium", "large", "large"]
+    names = [v[0] for v in make_variants(["box", "box_noisy", "point"], [0, 1])]
+    assert names == ["E6_sam_vitb_box", "E6_sam_vitb_box_noisy_s0", "E6_sam_vitb_box_noisy_s1", "E6_sam_vitb_point"]
 
 
 def test_run_loop_end_to_end():
@@ -78,10 +85,21 @@ def test_run_loop_end_to_end():
             Image.fromarray(m).save(tmp / "masks" / f"a{i}.jpg", quality=100)
             lines.append(f"a{i},test")
         (tmp / "s.csv").write_text("\n".join(lines))
-        summary, df = run("box", root=tmp, splits=tmp / "s.csv", out_dir=tmp / "out",
-                          results_csv=tmp / "results.csv", predictor=BoxFillPredictor())
-        assert len(df) == 3 and summary["test_dice"] > 0.97   # hộp tô kín ≈ mask chữ nhật
-        assert (tmp / "results.csv").exists() and (tmp / "out" / "per_image_E6_sam_vitb_box.csv").exists()
+        kw = dict(root=tmp, splits=tmp / "s.csv", out_dir=tmp / "out", results_csv=tmp / "results.csv",
+                  predictor=BoxFillPredictor(), seeds=[0, 1], save_vis=2)
+        res = run(["box", "box_noisy", "point"], **kw)
+        summary, df = res["E6_sam_vitb_box"]
+        assert len(df) == 3 and summary["dice"] > 0.97          # hộp tô kín ≈ mask chữ nhật
+        assert set(df["size_group"]) == {"medium"}              # ~50×70 / (120×160) ≈ 18% → nhóm vừa
+        assert res["E6_sam_vitb_point"][0]["dice"] < 0.01       # SAM giả không tô gì với prompt điểm
+        assert 0.6 < res["E6_sam_vitb_box_noisy_s0"][0]["dice"] < 1.0
+        assert (tmp / "out" / "per_image_E6_sam_vitb_box.csv").exists()
+        assert (tmp / "out" / "figures" / "E6_sam_overlays.png").exists()
+        import pandas as pd
+        assert len(pd.read_csv(tmp / "results.csv")) == 4      # 4 biến thể → 4 dòng
+        run(["box"], **{**kw, "save_vis": 0})                   # chạy lại: summary không bị trùng dòng
+        summ = pd.read_csv(tmp / "out" / "summary_E6.csv")
+        assert len(summ) == 4 and summ["run"].is_unique
     finally:
         shutil.rmtree(tmp)
 
