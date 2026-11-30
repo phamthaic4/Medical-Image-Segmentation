@@ -1,0 +1,9 @@
+# E2 (A phụ trách): U-Net-ResNet34 pretrained, BCE+Dice, aug basic (§5.1).
+# LR = 1e-4 khớp kết quả dò LR của C trong results/lr_search_unet_r34.csv (val Dice 0.8975).
+# Chạy: python src/train.py --config configs/e2_unet_r34.yaml --set seed=0
+base: base.yaml
+exp: E2_unet_r34_bcedice
+model:
+  name: unet_r34
+optim:
+  lr: 1.0e-4
