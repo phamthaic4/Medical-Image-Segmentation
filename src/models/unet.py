@@ -19,7 +19,7 @@ class DoubleConv(nn.Module):
 
 
 class UNet(nn.Module):
-    """U-Net tự cài theo đặc tả §6.1 (4 tầng encoder/decoder, bottleneck 16×16)."""
+    """U-Net tự cài (4 tầng encoder/decoder, bottleneck 16×16)."""
 
     def __init__(self, in_ch: int = 3, out_ch: int = 1, base_ch: int = 64, dropout: float = 0.3):
         super().__init__()
