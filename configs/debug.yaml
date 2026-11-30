@@ -1,0 +1,21 @@
+# Chạy thử train.py trên DỮ LIỆU GIẢ + MÔ HÌNH GIẢ (không cần Kvasir, không cần model của A/B).
+#   python src/train.py --config configs/debug.yaml
+base: base.yaml
+exp: DEBUG_dummy_bcedice
+data:
+  name: fake                    # ảnh nhiễu có 1 hình tròn sáng; mask = hình tròn
+  img_size: 64
+  fake_sizes: [64, 16, 16]      # số ảnh train / val / test
+model:
+  name: dummy
+optim: {lr: 1.0e-2}
+sched: {warmup_epochs: 1}
+train:
+  epochs: 8
+  batch_size: 8
+  num_workers: 0
+  early_stop_patience: 5
+log:
+  wandb_project: null
+  runs_dir: runs/_debug
+  results_csv: runs/_debug/results.csv

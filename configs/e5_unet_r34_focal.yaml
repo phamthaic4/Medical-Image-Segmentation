@@ -1,0 +1,6 @@
+# E5 (C phụ trách): U-Net-R34, chỉ đổi HÀM LOSS so với mốc E2 (bce_dice). Mọi thứ khác giữ như base.yaml.
+# LR: dùng LR tốt nhất của E2 → truyền khi chạy: --set optim.lr=<LR của E2>  (scripts/run_c_queue.py tự làm)
+# Chạy: python src/train.py --config configs/e5_unet_r34_focal.yaml --set seed=0 optim.lr=1e-4
+base: base.yaml
+exp: E5_unet_r34_focal
+loss: focal

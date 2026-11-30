@@ -1,0 +1,4 @@
+Augmentation,Val Dice,Test Dice,Test IoU,Epoch
+none,0.8753,0.8852,0.8252,46
+"basic (E2, seed 0)",chưa chạy,chưa chạy,chưa chạy,chưa chạy
+strong,0.8891,0.8776,0.8080,30
