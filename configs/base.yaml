@@ -1,0 +1,28 @@
+# Cấu hình gốc (§4.2 và §7.3 của kế hoạch). Các config thí nghiệm kế thừa file này bằng dòng:
+#   base: base.yaml
+# rồi chỉ ghi những gì khác đi.
+exp: E2_unet_r34_bcedice        # tên run = {exp}_s{seed}
+seed: 0
+data:
+  name: kvasir
+  root: data/raw/Kvasir-SEG
+  img_size: 256
+  aug: basic                    # none | basic | strong
+  splits: data/splits/splits.csv
+model:
+  name: unet_r34                # unet | unet_r34 | segformer_b2_pre | segformer_b2_scratch | dummy
+loss: bce_dice                  # bce | dice | focal | tversky | bce_dice | focal_dice
+optim: {name: adamw, lr: 1.0e-4, weight_decay: 1.0e-4}
+sched: {name: cosine, warmup_epochs: 3}
+train:
+  epochs: 100
+  batch_size: 16
+  num_workers: 2
+  amp: true
+  early_stop_patience: 15       # dừng nếu val Dice không tăng sau 15 epoch
+  grad_clip: null               # ví dụ 1.0 nếu loss bị nổ
+  eval_test: true               # đặt false khi dò LR (không được nhìn test)
+log:
+  wandb_project: btl-medseg     # null để tắt W&B
+  runs_dir: runs
+  results_csv: results/results.csv

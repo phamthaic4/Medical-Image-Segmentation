@@ -1,0 +1,21 @@
+{
+  "checkpoint": "C:\\Users\\ADMIN\\Medical-Image-Segmentation\\runs\\E7_unet_r34_bcedice_augstrong_s0\\best.pth",
+  "checkpoint_sha256": "a47fbe11d39213ded4cc8b123a2533a7c9f46c22963bdbf81f455907dcc378de",
+  "split": "test",
+  "threshold": 0.5,
+  "seed": 0,
+  "img_size": 256,
+  "epoch": 14,
+  "count": 100,
+  "metrics": {
+    "dice": 0.8775651293585542,
+    "iou": 0.8080094782775268,
+    "precision": 0.8706192181928781,
+    "recall": 0.9209029962867499,
+    "ms_per_image": 4.431272000074387
+  },
+  "params": 24436369,
+  "timing": "forward only, batch latency divided by batch size; includes first-batch overhead",
+  "device": "cuda",
+  "amp": true
+}

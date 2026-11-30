@@ -1,0 +1,136 @@
+# Milestone (bản nháp ghép) — So sánh CNN và Transformer cho phân đoạn polyp nội soi trên Kvasir-SEG
+
+> **Ghi chú ghép (C, 27/11):** ≤ 4 trang ACL. Mục có nhãn **[A]**, **[B]** là chỗ để A, B dán phần của mình (theo §10.3 của kế hoạch). Phần **[C]** đã viết xong, kể cả kết quả E5/E7 (§6, cập nhật 27/11 sau khi 11 run chạy xong). Bảng số liệu của C tự sinh bằng `python scripts/summarize_c.py` → `results/c_track/tables.md`; khi A có E2 thì chạy lại script để điền dòng mốc BCE+Dice / `basic`. B chép sang template ACL và biên dịch XeLaTeX như proposal.
+>
+> Nhóm: A · B · C — Lớp: … — Repo: …
+
+---
+
+## 1. Tóm tắt tiến độ **[C]**
+
+Sau tuần 2, nhóm đã có pipeline huấn luyện và đánh giá chung (`train.py`, `losses.py`, `metrics.py`, `evaluate.py`), đủ bốn mô hình (U-Net tự cài, U-Net-ResNet34, SegFormer-B2 pretrained/scratch) và các kết quả sau trên 100 ảnh test Kvasir-SEG (metric tính theo từng ảnh ở 256×256, ngưỡng 0,5):
+
+- **E3 SegFormer-B2 pretrained:** Dice **0,892 ± 0,015** (3 seed). **E4 SegFormer-B2 scratch:** Dice **0,795 ± 0,016** (3 seed). Pretrain tăng khoảng 0,10 Dice cho Transformer.
+- **E6 SAM ViT-B zero-shot:** với hộp lấy từ ground truth, Dice **0,916**. Hộp bị nhiễu ±10% còn **0,873 ± 0,014**. Một điểm dương chỉ còn **0,576**.
+- **E1, E2 (U-Net):** **[A điền]**.
+- **E5 (loss, U-Net-R34, 3 seed):** Tversky (β = 0,7) cho Test Dice **0,901 ± 0,007**, Recall **0,942** và Dice polyp nhỏ **0,878**, cao nhất trong ba loss. Focal cho Precision cao nhất (0,939) nhưng Recall thấp nhất (0,884). Dice 0,887 ± 0,013.
+- **E7 (augmentation, 1 seed):** `none` 0,885, `strong` 0,878 Test Dice. Chênh lệch nằm trong mức dao động giữa các seed, chưa kết luận được khi thiếu mốc `basic` (E2). Xem §6.
+
+## 2. Dữ liệu và thiết lập **[A]**
+
+*(A: Kvasir-SEG 1000 ảnh; chia 800/100/100 theo seed 42 cố định trong `splits.csv`; resize 256×256 (mask dùng nearest), chuẩn hoá ImageNet; 3 mức augmentation; thống kê EDA: phân bố diện tích polyp, số ảnh nhỏ/vừa/lớn trên test = 18/57/25.)*
+
+## 3. Phương pháp **[B]**
+
+*(B: M1–M4; giao thức huấn luyện §4.2: AdamW, cosine warmup 3 epoch, AMP, dừng sớm theo val Dice, chọn LR trên val; metric §6.5. Có thể dùng lại `report/long/sections_2_3_2_4_3.md`.)*
+
+## 4. Kết quả baseline
+
+### 4.1. U-Net scratch và U-Net-R34 (E1, E2) **[A]**
+
+*(A: bảng dò LR + bảng 3 seed.)*
+
+### 4.2. SegFormer-B2 (E3, E4) **[B]**
+
+| Mô hình | Pretrain | LR | Test Dice | Test IoU | Precision | Recall |
+| --- | --- | --- | --- | --- | --- | --- |
+| SegFormer-B2 (E3) | ImageNet | 3e-4 | 0,892 ± 0,015 | 0,828 ± 0,021 | 0,900 ± 0,004 | 0,917 ± 0,030 |
+| SegFormer-B2 (E4) | Không | 1e-4 | 0,795 ± 0,016 | 0,702 ± 0,020 | 0,819 ± 0,013 | 0,835 ± 0,011 |
+
+*(Số lấy từ `results/results.csv`; B kiểm tra lại và viết phân tích lỗi sơ bộ, xem `report/long/error_analysis.md`.)*
+
+## 5. E6 — SAM zero-shot **[C]**
+
+**Thiết lập.** SAM ViT-B (`facebook/sam-vit-base`), không fine-tune, `multimask_output=False`. Prompt lấy từ mask thật: (i) hộp bao từng thành phần liên thông; (ii) hộp đó bị dịch tâm và co giãn ngẫu nhiên ±10% kích thước (3 seed nhiễu); (iii) một điểm dương ở vị trí sâu nhất trong polyp (cực đại distance transform, luôn nằm trong polyp kể cả polyp hình chữ C). Polyp có nhiều vùng thì mỗi vùng một prompt, mask cuối là hợp các mask. SAM chạy trên ảnh gốc; mask dự đoán và mask thật cùng được đưa về 256×256 bằng nearest rồi tính metric như các mô hình khác. Ảnh chỉ được mã hoá một lần, mọi loại prompt dùng chung embedding.
+
+**Lưu ý quan trọng:** prompt lấy từ ground truth nên SAM đã được "chỉ chỗ" polyp. Đây là **cận trên lạc quan**, không so ngang hàng với U-Net/SegFormer (hai mô hình này phải tự tìm polyp).
+
+**Bảng 1.** SAM ViT-B zero-shot trên 100 ảnh test (std của hộp nhiễu là std giữa 3 seed nhiễu).
+
+| Prompt | Dice | IoU | Precision | Recall | Dice nhỏ / vừa / lớn |
+| --- | --- | --- | --- | --- | --- |
+| Hộp GT | **0,916** | 0,856 | 0,967 | 0,876 | 0,936 / 0,923 / 0,884 |
+| Hộp GT nhiễu ±10% | 0,873 ± 0,014 | 0,802 ± 0,011 | 0,949 ± 0,014 | 0,825 ± 0,012 | 0,934 / 0,897 / 0,775 |
+| Điểm trong polyp | 0,576 | 0,496 | 0,883 | 0,602 | 0,491 / 0,593 / 0,596 |
+| *SegFormer-B2 pre (E3), không prompt* | 0,892 ± 0,015 | 0,828 ± 0,021 | 0,900 | 0,917 | — |
+
+Nhóm kích thước: nhỏ < 5% diện tích ảnh (18 ảnh), vừa 5–20% (57), lớn > 20% (25). Tốc độ: khoảng 300 ms/ảnh trên RTX 4060 Laptop, gần như toàn bộ là image encoder ViT-B (94M tham số).
+
+**Nhận xét sơ bộ.**
+
+1. **Chất lượng prompt quyết định kết quả.** Từ hộp GT sang hộp nhiễu, Dice giảm 0,04. Từ hộp sang điểm, Dice giảm 0,34. Có hộp GT, SAM nhỉnh hơn SegFormer pretrained (E3) trung bình 0,023 Dice, nhưng chỉ thắng trên 52/100 ảnh. Với hộp nhiễu, SAM thua E3 (thắng 37/100 ảnh). Nghĩa là một mô hình được huấn luyện có giám sát trên Kvasir đã gần bằng SAM được cho sẵn hộp đúng.
+2. **Prompt điểm cho kết quả hai cực:** 38 ảnh có Dice > 0,85 nhưng 26 ảnh có Dice < 0,1. Một điểm không cho biết đối tượng to đến đâu. Với `multimask_output=False`, SAM thường chỉ chọn một phần nhỏ quanh điểm, ví dụ một thuỳ của polyp hay một vùng phản quang. Precision vẫn cao (0,88) nhưng Recall thấp (0,60).
+3. **Polyp lớn khó nhất với prompt hộp** (0,884 so với 0,936 ở nhóm nhỏ). Ca tệ nhất (`cju2oi8sq0…`, polyp chiếm 76% ảnh, Dice 0,03): hộp GT trùng gần hết khung hình nên không còn mang thông tin vị trí. SAM chọn một nếp niêm mạc nhỏ. Khi bật multimask, mask có điểm tự tin cao nhất còn tệ hơn (Dice 0,001), nên lỗi này do prompt mơ hồ chứ không phải do cách chọn mask.
+4. **Hộp nhiễu đôi khi làm SAM "lật" đối tượng.** Khi hộp bị co lại và cạnh hộp cắt ngang polyp, SAM có lúc tô phần nền hoặc gần như không tô gì (Dice ≈ 0 ở 2–3 ảnh mỗi seed). Std giữa ảnh vì thế tăng từ 0,11 lên 0,16–0,21.
+5. **Khác miền dữ liệu:** biên polyp mờ và phản quang trắng (ví dụ `cju5xjn5mm…`) làm SAM tách polyp thành nhiều phần. SAM học trên ảnh tự nhiên, nơi biên thường rõ hơn ảnh nội soi.
+
+Hình định tính: `results/sam/figures/E6_sam_overlays.png`, gồm 6 ca tệ nhất và 2 ca tốt nhất (TP xanh lá, FP đỏ, FN vàng, prompt xanh dương).
+
+## 6. E5, E7 — Ablation hàm loss và augmentation trên U-Net-R34 **[C]**
+
+**Thiết lập.** Giữ nguyên mọi thứ của E2 (U-Net-ResNet34 pretrained, LR 1e-4, AdamW, tối đa 100 epoch, dừng sớm theo val Dice với patience 15, augmentation `basic`), chỉ đổi **đúng một yếu tố**. E5 đổi hàm loss: Dice, Focal (γ = 2, α = 0,25), Tversky (α = 0,3 phạt FP, β = 0,7 phạt FN), mỗi loss 3 seed. E7 đổi mức augmentation: `none` và `strong`, loss BCE+Dice, 1 seed. Metric trên 100 ảnh test; Dice polyp nhỏ tính trên 18 ảnh có polyp < 5% diện tích (từ CSV từng ảnh của `evaluate.py`).
+
+**Bảng 2.** E5 — so sánh hàm loss (mean ± std qua 3 seed).
+
+| Loss | Test Dice | Test IoU | Dice polyp nhỏ | Recall | Precision | Số epoch |
+| --- | --- | --- | --- | --- | --- | --- |
+| BCE+Dice (mốc E2) | **[A — E2]** | | | | | |
+| Dice | 0,887 ± 0,013 | 0,822 | 0,856 ± 0,027 | 0,915 ± 0,023 | 0,892 ± 0,008 | 42 ± 16 |
+| Focal | 0,896 ± 0,007 | 0,832 | 0,849 ± 0,013 | 0,884 ± 0,005 | **0,939 ± 0,012** | 72 ± 25 |
+| Tversky | **0,901 ± 0,007** | **0,840** | **0,878 ± 0,035** | **0,942 ± 0,011** | 0,889 ± 0,006 | 85 ± 17 |
+
+**Bảng 3.** E7 — ablation augmentation (BCE+Dice, seed 0).
+
+| Augmentation | Val Dice | Test Dice | Test IoU | Precision | Recall | Số ảnh Dice < 0,5 |
+| --- | --- | --- | --- | --- | --- | --- |
+| `none` | 0,875 | 0,885 | 0,825 | 0,913 | 0,893 | 6 |
+| `basic` (E2, seed 0) | **[A — E2]** | | | | | |
+| `strong` | 0,889 | 0,878 | 0,808 | 0,871 | 0,921 | 4 |
+
+**Nhận xét.**
+
+1. **Tversky làm đúng điều nó được thiết kế để làm.** Với β = 0,7, mô hình bị phạt bỏ sót nặng hơn tô nhầm nên Recall tăng rõ: 0,942 so với 0,915 (Dice) và 0,884 (Focal), chênh lệch lớn hơn nhiều so với std giữa seed. Đổi lại Precision giảm nhẹ (0,889). Dice polyp nhỏ cũng cao nhất (0,878), nhưng std lớn (0,035) vì nhóm này chỉ có 18 ảnh, nên cần thận trọng khi kết luận.
+2. **Focal là trường hợp ngược lại.** α = 0,25 giảm trọng số của lớp polyp, nên mô hình "thận trọng": Precision cao nhất (0,939) nhưng Recall thấp nhất. Với bài toán nội soi, bỏ sót polyp nguy hiểm hơn báo nhầm, nên lựa chọn này kém phù hợp.
+3. **Về Dice tổng, ba loss gần như ngang nhau** (0,887–0,901, chênh tối đa khoảng 1–2 std). Khác biệt thật nằm ở cân bằng Precision/Recall, không phải ở Dice tổng.
+4. **Dice loss thuần kém ổn định nhất:** std Test Dice lớn nhất (0,013); seed 2 đạt val Dice tốt nhất ngay ở epoch 10 rồi dừng sớm ở epoch 25, Test Dice chỉ 0,875. Tversky ngược lại học chậm và lâu hơn (85 epoch trung bình, 1 seed chạy hết 100 epoch), tức tốn gấp đôi thời gian GPU so với Dice.
+5. **E7: chưa kết luận được.** `strong` có val Dice cao hơn `none` (0,889 so với 0,875) nhưng Test Dice thấp hơn (0,878 so với 0,885); cả hai chênh lệch đều nhỏ hơn mức dao động giữa seed quan sát ở E5 (≈ 0,01), và chỉ có 1 seed. `strong` dịch cân bằng sang Recall (0,921) và giảm số ảnh hỏng nặng (4 so với 6), nhưng biên kém chính xác hơn (IoU 0,808). `strong` dừng sớm ở epoch 30 (tốt nhất ở epoch 15): augmentation mạnh làm val Dice dao động, nên patience 15 có thể cắt ngắn quá trình học. Cần mốc `basic` của E2 để hoàn tất bảng.
+6. **So với các mô hình khác:** U-Net-R34 + Tversky (0,901 ± 0,007) nhỉnh hơn SegFormer-B2 pretrained E3 (0,892 ± 0,015, lưu ý E3 chạy 40 epoch) và chỉ kém SAM được cho hộp GT (0,916) 0,015 Dice, trong khi không cần prompt.
+
+## 7. Tiến độ so với kế hoạch **[C]**
+
+| Hạng mục | Người | Hạn | Trạng thái (27/11) |
+| --- | --- | --- | --- |
+| `train.py`, `losses.py`, W&B | C | 20/11 | ✅ Xong, 6/6 + 10/10 test; W&B project `btl-medseg` đã log |
+| `dataset.py`, `transforms.py`, `splits.csv` | A | 20/11 | ✅ Xong |
+| U-Net, U-Net-R34, `build_model` | A | 22/11 | ✅ Xong (có test) |
+| `metrics.py`, `evaluate.py`, `visualize.py` | B | 24/11 | ✅ Xong (có test) |
+| E1, E2 (dò LR + 3 seed) | A | 27/11 | **[A cập nhật]** |
+| E3 SegFormer pretrained (3 seed) | B | 30/11 | ✅ Xong |
+| E4 SegFormer scratch (3 seed) | B | 01/12 | ✅ Xong sớm |
+| E6 SAM: hộp, hộp nhiễu, điểm | C | 29/11 | ✅ Xong cả 3 biến thể (hộp nhiễu chạy 3 seed) |
+| E5 loss (Dice, Focal, Tversky × 3 seed) | C | 01/12 | ✅ Xong sớm (9 run), thiếu mốc E2 |
+| E7 aug (`none`, `strong`) | C | 01/12 | ✅ Xong sớm (2 run), thiếu mốc `basic` từ E2 |
+| API FastAPI + frontend lõi | A, B | 30/11 | **[A, B cập nhật]** |
+
+Toàn bộ 30 unit test của repo đều qua sau khi gộp code của ba người (nhánh `dev` và nhánh của C).
+
+## 8. Khó khăn **[C]**
+
+- **Phụ thuộc LR của E2.** E5 và E7 phải dùng LR tốt nhất của U-Net-R34. Đến 27/11 chưa có số này. Để không chặn tiến độ, C dò LR theo đúng giao thức §4.3 (`{3e-4, 1e-4, 3e-5}`, 40 epoch, seed 0, chọn theo val Dice, không nhìn test) bằng `scripts/run_c_queue.py`. Kết quả val Dice: 3e-4 → 0,896; **1e-4 → 0,898**; 3e-5 → 0,861, nên chọn 1e-4 (khớp với giá trị mặc định trong `base.yaml`). Khi A chốt LR, nhóm sẽ đối chiếu; nếu khác, E5/E7 chạy lại bằng `--lr`.
+- **Tài nguyên GPU.** Trên RTX 4060 Laptop 8 GB, U-Net-R34 mất khoảng 16–18 s/epoch, nên một run tối đa khoảng 30 phút. 11 run E5/E7 thực tế tốn 3,4 giờ GPU, cộng khoảng 35 phút dò LR. Script hàng đợi chạy tiếp được khi bị ngắt (`--resume` từ `last.pth`) và bỏ qua run đã xong.
+- **SAM nhạy với prompt.** Kết quả SAM đổi mạnh theo loại prompt (0,58–0,92). Vì vậy nhóm phải báo cáo đủ 3 biến thể và ghi rõ đây là cận trên. Chỉ báo cáo hộp GT sẽ làm SAM trông tốt hơn thực tế.
+- **Tích hợp code giữa các nhánh.** Mỗi người làm trên nhánh riêng nên phải gộp `dev` vào nhánh của C để có `build_model` và `metrics.py` thật. Trên Windows, phải đặt `PYTHONIOENCODING=utf-8` để in được tiếng Việt và `PYTHONPATH=.` khi chạy test.
+- **[A, B bổ sung khó khăn của mình.]**
+
+## 9. Kế hoạch còn lại (01–07/12) **[C]**
+
+| Ngày | Việc chính |
+| --- | --- |
+| 30/11 | Họp M2: chốt bảng v1 (E1–E4, E6) và quyết định có chạy ISIC không. Nộp Milestone |
+| 01/12 | Ghép mốc E2 của A vào bảng **E5** và **E7** (`basic`). Nếu còn GPU: chạy thêm seed 1, 2 cho E7 để kết luận chắc hơn. A, B chạy ISIC nếu được duyệt. Làm trang Benchmark tĩnh trên web |
+| 02/12 | Deploy API thật trên HF Space. Frontend: chế độ so sánh 2–3 mô hình và thư viện ảnh mẫu. Xuất toàn bộ hình |
+| 03/12 | **Code freeze**: khoá bảng số và hình. Viết README |
+| 04–05/12 | Viết báo cáo cuối theo phân công §10.4. Deploy Vercel, quay video demo dự phòng, làm slide |
+| 06–07/12 | Đọc chéo, tập thuyết trình bấm giờ, mock vấn đáp. Nộp |
+
+Câu hỏi phân tích cho phần còn lại: (a) Tversky có còn hơn BCE+Dice (E2) về Recall và Dice polyp nhỏ không — so với Dice/Focal thì đã có (§6); (b) `strong` có hơn `basic` không, khi có đủ seed; (c) SAM có hộp GT so với mô hình có giám sát tốt nhất (hiện là U-Net-R34 + Tversky), xét theo nhóm kích thước polyp.

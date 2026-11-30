@@ -1,0 +1,6 @@
+run,prompt,seed,n,dice,dice_std,iou,precision,recall,ms_per_image,dice_small,n_small,dice_medium,n_medium,dice_large,n_large
+E6_sam_vitb_box,box,0,100,0.9158,0.1074,0.8564,0.9668,0.8756,331.3349,0.9362,18,0.9231,57,0.8844,25
+E6_sam_vitb_box_noisy_s0,box_noisy,0,100,0.8749,0.1601,0.8028,0.9512,0.8264,303.8243,0.9313,18,0.9017,57,0.7732,25
+E6_sam_vitb_box_noisy_s1,box_noisy,1,100,0.8867,0.1225,0.8128,0.9607,0.8351,301.494,0.9336,18,0.9021,57,0.8179,25
+E6_sam_vitb_box_noisy_s2,box_noisy,2,100,0.8583,0.2071,0.7905,0.9337,0.8124,301.8865,0.9377,18,0.8877,57,0.7342,25
+E6_sam_vitb_point,point,0,100,0.5755,0.3727,0.4957,0.883,0.6015,302.854,0.4908,18,0.5933,57,0.5958,25

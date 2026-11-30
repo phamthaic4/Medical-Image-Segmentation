@@ -11,3 +11,5 @@ pyyaml
 ipykernel
 nbconvert
 
+wandb
+transformers  # SAM (E6) và SegFormer

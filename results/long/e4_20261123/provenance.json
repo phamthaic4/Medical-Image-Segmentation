@@ -1,0 +1,41 @@
+{
+  "source": "Google Colab / Tesla T4",
+  "notebook_url": "https://colab.research.google.com/drive/1n-uNgbg5ZnXXC_tEcezCvw0TMHL_1vCo",
+  "local_artifacts": "runs\\long\\colab_e4_20261123",
+  "archive_sha256": "d7caa8a13be66a4ab83b47b600d7bda94ee51a7d5406b4786a7fd76511578dd3",
+  "test_evaluated": false,
+  "metrics_split": "val",
+  "selected_lr": 0.0001,
+  "checkpoint_sha256": {
+    "E4_segformer_scratch_bcedice_lr0.0001_s0_ep100/best.pth": "5cea5cd27eb281f9a37ddd40325f1413bd4fc7755a649058967b6088688e669a",
+    "E4_segformer_scratch_bcedice_lr0.0001_s0_ep100/last.pth": "db4d5eef0b29cbfaa3fef8c99db0871955d04a72eea7492419f5ec3556f4ef55",
+    "E4_segformer_scratch_bcedice_lr0.0001_s0_ep40/best.pth": "d900adde765c6c4bea1d9918f7603ebe6b2ad837edff320f63371fe5f09c5bc3",
+    "E4_segformer_scratch_bcedice_lr0.0001_s0_ep40/last.pth": "8276e64c4bfbc6be79a830df2a1e3ddf9c505a7766afe9118970574122f8be08",
+    "E4_segformer_scratch_bcedice_lr0.0001_s1_ep100/best.pth": "16429f47e704ff0142c17b6a70c25bb39bb12fe0d9205234a8657b7ce6b5ccaf",
+    "E4_segformer_scratch_bcedice_lr0.0001_s1_ep100/last.pth": "edd87ba27006f2eb2026a95729e55c0e379d8738707bcd4720260d1a5fd43d47",
+    "E4_segformer_scratch_bcedice_lr0.0001_s2_ep100/best.pth": "0efd3a92badf1c095c51a75ff65d8080e110d83c42e861cea2d4e0f7e809d056",
+    "E4_segformer_scratch_bcedice_lr0.0001_s2_ep100/last.pth": "3e45ab11ba28ea681d627eba2b6b670e2ef7f463dcc383416d3d956b3b846eb8",
+    "E4_segformer_scratch_bcedice_lr0.0003_s0_ep40/best.pth": "16eeeb5a3dde744ca7c3f6fe2d1609bed6d811688d337ff05295ff547f7276c1",
+    "E4_segformer_scratch_bcedice_lr0.0003_s0_ep40/last.pth": "204d7abc8390516a7434b4a27fabc7236e182e49b24f491ea9b8639d51846aa0",
+    "E4_segformer_scratch_bcedice_lr0.001_s0_ep40/best.pth": "17ec9628c8ecbf674eeb042d7a08b4eaa85c357913169f86242e65505f830765",
+    "E4_segformer_scratch_bcedice_lr0.001_s0_ep40/last.pth": "6b1c07a66c56f4f75a0c0835bcc1cbf599b4ac8295b276a25d16213afb866cf8"
+  },
+  "aggregate": {
+    "dice": {
+      "mean": 0.7843590591351192,
+      "sample_std": 0.008647924519244123
+    },
+    "iou": {
+      "mean": 0.6863453971842924,
+      "sample_std": 0.01328193973030024
+    },
+    "precision": {
+      "mean": 0.8328802072008451,
+      "sample_std": 0.013239320909300351
+    },
+    "recall": {
+      "mean": 0.8092072559644778,
+      "sample_std": 0.014334895190864864
+    }
+  }
+}
