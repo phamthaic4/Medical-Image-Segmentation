@@ -40,3 +40,6 @@ wandb/
 # Results (optional - comment out nếu muốn push kết quả)
 # results/*.csv
 # results/figures/
+
+# Local Kaggle upload bundle
+kaggle_code_bundle.zip

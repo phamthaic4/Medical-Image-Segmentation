@@ -18,7 +18,20 @@ Sau tuần 2, nhóm đã có pipeline huấn luyện và đánh giá chung (`tra
 
 ## 2. Dữ liệu và thiết lập **[A]**
 
-*(A: Kvasir-SEG 1000 ảnh; chia 800/100/100 theo seed 42 cố định trong `splits.csv`; resize 256×256 (mask dùng nearest), chuẩn hoá ImageNet; 3 mức augmentation; thống kê EDA: phân bố diện tích polyp, số ảnh nhỏ/vừa/lớn trên test = 18/57/25.)*
+**Tập dữ liệu Kvasir-SEG.** Nhóm sử dụng bộ Kvasir-SEG gồm 1.000 cặp ảnh–mask nội soi đại trực tràng, không có mask rỗng (`0/1.000`). Độ phân giải gốc biến thiên mạnh: chiều rộng 332–1.920 px (trung vị 621 px), chiều cao 352–1.072 px (trung vị 530 px), phổ biến quanh 622×530–626×547 px. Diện tích polyp dao động từ **0,47% đến 81,18%** diện tích ảnh (trung vị 11,40%, trung bình 15,39%); trong đó 820 ảnh chứa 1 polyp và **180 ảnh (18%)** chứa 2–10 vùng polyp rời nhau. Sự mất cân bằng lớn về kích thước là động lực để nhóm phân tích kết quả theo 3 nhóm diện tích và thử nghiệm hàm loss Tversky.
+
+**Chia tập cố định.** Toàn bộ thí nghiệm dùng chung `data/splits/splits.csv` (chia ngẫu nhiên theo seed 42 tỉ lệ 800/100/100 cho `train`/`val`/`test`, chỉ dùng `test` một lần cuối). Phân bố nhóm kích thước polyp trên ba tập được tổng hợp ở bảng dưới đây (tập `val` có ít mẫu polyp nhỏ hơn `test`, nên mọi so sánh theo kích thước được đánh giá trên 100 ảnh `test`):
+
+| Tập dữ liệu | Nhỏ (< 5%) | Vừa (5–20%) | Lớn (> 20%) | Tổng |
+| --- | --- | --- | --- | --- |
+| `train` | 172 (21,5%) | 423 (52,9%) | 205 (25,6%) | 800 |
+| `val` | 10 (10,0%) | 54 (54,0%) | 36 (36,0%) | 100 |
+| `test` | 18 (18,0%) | 57 (57,0%) | 25 (25,0%) | 100 |
+| **Toàn bộ** | **200 (20,0%)** | **534 (53,4%)** | **266 (26,6%)** | **1.000** |
+
+**Tiền xử lý và tăng cường dữ liệu.** Mask gốc được nhị phân hóa bằng ngưỡng `> 127` trước khi biến đổi và kiểm tra hậu điều kiện chỉ còn `{0, 1}`. Ảnh được resize về 256×256 bằng nội suy song tuyến (`INTER_LINEAR`), còn mask bắt buộc dùng láng giềng gần (`INTER_NEAREST`) để tránh tạo giá trị xám ở biên polyp; sau đó chuẩn hóa theo mean/std ImageNet. Nhóm cài đặt 3 mức augmentation trong `src/transforms.py` (chỉ áp cho `train`; `val`/`test` giữ cố định): `none` (chỉ resize + chuẩn hóa), `basic` (mặc định cho E1–E5: lật ngang/dọc $p=0{,}5$, biến đổi affine xoay $\pm 30^\circ$, co giãn $0{,}9\text{–}1{,}1$, dịch chuyển $\pm 6\%$ với `INTER_NEAREST` cho mask, và chỉnh sáng/tương phản $\pm 0{,}2$), và `strong` (E7: thêm `GaussianBlur` hoặc `GaussNoise`, $p=0{,}5$). Toàn bộ phép biến đổi đã được kiểm chứng trực quan trên 16 cặp ảnh–mask (`results/figures/aug_check.png`, `notebooks/check_aug.ipynb`).
+
+**Mô hình CNN và hạ tầng suy luận.** Thành viên A cài đặt hai mô hình nhánh CNN trong `src/models/`: (i) **M1 (U-Net scratch, `unet.py`)** tự cài 4 tầng encoder–decoder (`64→128→256→512`, bottleneck 1024 ở 16×16 có `Dropout2d(0.3)`, upsample bằng `ConvTranspose2d`, **31,04M tham số**); (ii) **M2 (U-Net-ResNet34 pretrained, `unet_r34.py`)** dùng encoder ResNet34 pretrained ImageNet (`segmentation-models-pytorch`, **24,44M tham số**). Song song đó, A đã hoàn thiện module suy luận dùng chung `src/infer.py` và backend FastAPI (`server/app.py`, `server/registry.py`, endpoint `/health`, `/models`, `/predict` kèm unit test) để chạy thử local trước khi nạp checkpoint thật.
 
 ## 3. Phương pháp **[B]**
 
@@ -28,7 +41,14 @@ Sau tuần 2, nhóm đã có pipeline huấn luyện và đánh giá chung (`tra
 
 ### 4.1. U-Net scratch và U-Net-R34 (E1, E2) **[A]**
 
-*(A: bảng dò LR + bảng 3 seed.)*
+E2 (U-Net-R34 pretrained) sử dụng kết quả dò LR trên tập `val` (40 epoch, seed 0, `results/lr_search_unet_r34.csv`): `3e-4` → 0,8959; **`1e-4` → 0,8975**; `3e-5` → 0,8607, nên chốt `lr = 1e-4` (đồng nhất với E5 và E7). E1 (U-Net scratch) dò LR trên `{1e-3, 3e-4, 1e-4}` (40 epoch, seed 0) rồi huấn luyện 3 seed đầy đủ qua `scripts/run_a_queue.py` trên Kaggle GPU.
+
+| Mô hình | Pretrain | LR | Test Dice | Test IoU | Precision | Recall |
+| --- | --- | --- | --- | --- | --- | --- |
+| U-Net scratch (E1) | Không | *[đang chạy Kaggle]* | *[chờ kết quả]* | | | |
+| U-Net-R34 (E2) | ImageNet | 1e-4 | *[chờ kết quả]* | | | |
+
+*(Sau khi Kaggle hoàn tất `a_track_results.zip`, A điền bảng trên, cập nhật `results/a_track/tables.md` và chạy `scripts/summarize_c.py` để điền mốc E2 vào Bảng 2 và Bảng 3.)*
 
 ### 4.2. SegFormer-B2 (E3, E4) **[B]**
 
@@ -104,13 +124,13 @@ Hình định tính: `results/sam/figures/E6_sam_overlays.png`, gồm 6 ca tệ 
 | `dataset.py`, `transforms.py`, `splits.csv` | A | 20/11 | ✅ Xong |
 | U-Net, U-Net-R34, `build_model` | A | 22/11 | ✅ Xong (có test) |
 | `metrics.py`, `evaluate.py`, `visualize.py` | B | 24/11 | ✅ Xong (có test) |
-| E1, E2 (dò LR + 3 seed) | A | 27/11 | **[A cập nhật]** |
+| E1, E2 (dò LR + 3 seed) | A | 27/11 | 🔄 Đang chạy trên Kaggle GPU (`configs/e1_unet.yaml`, `e2_unet_r34.yaml`, `scripts/run_a_queue.py`, `notebooks/run_e1_e2_kaggle.ipynb`) |
 | E3 SegFormer pretrained (3 seed) | B | 30/11 | ✅ Xong |
 | E4 SegFormer scratch (3 seed) | B | 01/12 | ✅ Xong sớm |
 | E6 SAM: hộp, hộp nhiễu, điểm | C | 29/11 | ✅ Xong cả 3 biến thể (hộp nhiễu chạy 3 seed) |
 | E5 loss (Dice, Focal, Tversky × 3 seed) | C | 01/12 | ✅ Xong sớm (9 run), thiếu mốc E2 |
 | E7 aug (`none`, `strong`) | C | 01/12 | ✅ Xong sớm (2 run), thiếu mốc `basic` từ E2 |
-| API FastAPI + frontend lõi | A, B | 30/11 | **[A, B cập nhật]** |
+| API FastAPI + frontend lõi | A, B | 30/11 | 🔄 A đã xong `src/infer.py` + backend FastAPI local (`server/`, có unit test), chờ checkpoint thật; **[B cập nhật frontend]** |
 
 Toàn bộ 30 unit test của repo đều qua sau khi gộp code của ba người (nhánh `dev` và nhánh của C).
 
@@ -120,7 +140,9 @@ Toàn bộ 30 unit test của repo đều qua sau khi gộp code của ba ngư�
 - **Tài nguyên GPU.** Trên RTX 4060 Laptop 8 GB, U-Net-R34 mất khoảng 16–18 s/epoch, nên một run tối đa khoảng 30 phút. 11 run E5/E7 thực tế tốn 3,4 giờ GPU, cộng khoảng 35 phút dò LR. Script hàng đợi chạy tiếp được khi bị ngắt (`--resume` từ `last.pth`) và bỏ qua run đã xong.
 - **SAM nhạy với prompt.** Kết quả SAM đổi mạnh theo loại prompt (0,58–0,92). Vì vậy nhóm phải báo cáo đủ 3 biến thể và ghi rõ đây là cận trên. Chỉ báo cáo hộp GT sẽ làm SAM trông tốt hơn thực tế.
 - **Tích hợp code giữa các nhánh.** Mỗi người làm trên nhánh riêng nên phải gộp `dev` vào nhánh của C để có `build_model` và `metrics.py` thật. Trên Windows, phải đặt `PYTHONIOENCODING=utf-8` để in được tiếng Việt và `PYTHONPATH=.` khi chạy test.
-- **[A, B bổ sung khó khăn của mình.]**
+- **Tài nguyên huấn luyện phần CNN (A).** Máy cá nhân của A chỉ có CPU (không có GPU NVIDIA), nên không thể huấn luyện trực tiếp 6 run chính + 3 run dò LR của E1/E2 tại local. A phải chuyển toàn bộ hàng đợi sang Kaggle GPU (`scripts/run_a_queue.py`, `notebooks/run_e1_e2_kaggle.ipynb`) có cơ chế `--resume` phòng ngắt phiên và tận dụng kết quả dò LR `1e-4` của C cho E2 để rút ngắn thời gian GPU.
+- **Đồng nhất tiền xử lý giữa train/eval và suy luận demo (A).** Khi xây dựng `src/infer.py` và backend FastAPI (`server/`), cần đảm bảo bước resize, chuẩn hóa ImageNet và ngưỡng xác suất $\tau$ khớp với `src/dataset.py` và `src/evaluate.py`, đồng thời tách cơ chế fallback không trọng số để nhóm test được API local trước khi có checkpoint cuối.
+- **[B bổ sung khó khăn của mình.]**
 
 ## 9. Kế hoạch còn lại (01–07/12) **[C]**
 
