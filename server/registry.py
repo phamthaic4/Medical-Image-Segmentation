@@ -34,18 +34,21 @@ MODEL_SPECS: tuple[ModelSpec, ...] = (
         name="U-Net (Scratch)",
         factory_name="unet",
         checkpoint="unet_best.pth",
+        default_test_dice=0.8624,
     ),
     ModelSpec(
         id="unet_r34",
         name="U-Net + ResNet34 (ImageNet)",
         factory_name="unet_r34",
         checkpoint="unet_r34_best.pth",
+        default_test_dice=0.8978,
     ),
     ModelSpec(
         id="segformer",
         name="SegFormer-B2 (ImageNet)",
         factory_name="segformer_b2_pre",
         checkpoint="segformer_best.pth",
+        default_test_dice=0.8924,
     ),
 )
 

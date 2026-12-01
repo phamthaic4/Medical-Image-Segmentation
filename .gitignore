@@ -40,3 +40,8 @@ wandb/
 # Results (optional - comment out nếu muốn push kết quả)
 # results/*.csv
 # results/figures/
+
+# Local Kaggle upload/download bundles
+kaggle_code_bundle.zip
+a_track_results.zip
+a_track_checkpoints.zip

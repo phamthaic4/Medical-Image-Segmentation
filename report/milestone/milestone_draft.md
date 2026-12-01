@@ -12,13 +12,26 @@ Sau tuần 2, nhóm đã có pipeline huấn luyện và đánh giá chung (`tra
 
 - **E3 SegFormer-B2 pretrained:** Dice **0,892 ± 0,015** (3 seed). **E4 SegFormer-B2 scratch:** Dice **0,795 ± 0,016** (3 seed). Pretrain tăng khoảng 0,10 Dice cho Transformer.
 - **E6 SAM ViT-B zero-shot:** với hộp lấy từ ground truth, Dice **0,916**. Hộp bị nhiễu ±10% còn **0,873 ± 0,014**. Một điểm dương chỉ còn **0,576**.
-- **E1, E2 (U-Net):** **[A điền]**.
+- **E1, E2 (U-Net):** **E1 U-Net scratch** đạt Dice **0,862 ± 0,021** (3 seed, `lr = 3e-4`); **E2 U-Net-ResNet34 pretrained** đạt Dice **0,898 ± 0,015** (3 seed, `lr = 1e-4`). Pretrain tăng +0,035 Dice cho CNN (nhỏ hơn nhiều so với +0,098 của SegFormer), và khi train từ đầu CNN vượt Transformer +0,068 Dice. Xem §4.1.
 - **E5 (loss, U-Net-R34, 3 seed):** Tversky (β = 0,7) cho Test Dice **0,901 ± 0,007**, Recall **0,942** và Dice polyp nhỏ **0,878**, cao nhất trong ba loss. Focal cho Precision cao nhất (0,939) nhưng Recall thấp nhất (0,884). Dice 0,887 ± 0,013.
 - **E7 (augmentation, 1 seed):** `none` 0,885, `strong` 0,878 Test Dice. Chênh lệch nằm trong mức dao động giữa các seed, chưa kết luận được khi thiếu mốc `basic` (E2). Xem §6.
 
 ## 2. Dữ liệu và thiết lập **[A]**
 
-*(A: Kvasir-SEG 1000 ảnh; chia 800/100/100 theo seed 42 cố định trong `splits.csv`; resize 256×256 (mask dùng nearest), chuẩn hoá ImageNet; 3 mức augmentation; thống kê EDA: phân bố diện tích polyp, số ảnh nhỏ/vừa/lớn trên test = 18/57/25.)*
+**Tập dữ liệu Kvasir-SEG.** Nhóm sử dụng bộ Kvasir-SEG gồm 1.000 cặp ảnh–mask nội soi đại trực tràng, không có mask rỗng (`0/1.000`). Độ phân giải gốc biến thiên mạnh: chiều rộng 332–1.920 px (trung vị 621 px), chiều cao 352–1.072 px (trung vị 530 px), phổ biến quanh 622×530–626×547 px. Diện tích polyp dao động từ **0,47% đến 81,18%** diện tích ảnh (trung vị 11,40%, trung bình 15,39%); trong đó 820 ảnh chứa 1 polyp và **180 ảnh (18%)** chứa 2–10 vùng polyp rời nhau. Sự mất cân bằng lớn về kích thước là động lực để nhóm phân tích kết quả theo 3 nhóm diện tích và thử nghiệm hàm loss Tversky.
+
+**Chia tập cố định.** Toàn bộ thí nghiệm dùng chung `data/splits/splits.csv` (chia ngẫu nhiên theo seed 42 tỉ lệ 800/100/100 cho `train`/`val`/`test`, chỉ dùng `test` một lần cuối). Phân bố nhóm kích thước polyp trên ba tập được tổng hợp ở bảng dưới đây (tập `val` có ít mẫu polyp nhỏ hơn `test`, nên mọi so sánh theo kích thước được đánh giá trên 100 ảnh `test`):
+
+| Tập dữ liệu | Nhỏ (< 5%) | Vừa (5–20%) | Lớn (> 20%) | Tổng |
+| --- | --- | --- | --- | --- |
+| `train` | 172 (21,5%) | 423 (52,9%) | 205 (25,6%) | 800 |
+| `val` | 10 (10,0%) | 54 (54,0%) | 36 (36,0%) | 100 |
+| `test` | 18 (18,0%) | 57 (57,0%) | 25 (25,0%) | 100 |
+| **Toàn bộ** | **200 (20,0%)** | **534 (53,4%)** | **266 (26,6%)** | **1.000** |
+
+**Tiền xử lý và tăng cường dữ liệu.** Mask gốc được nhị phân hóa bằng ngưỡng `> 127` trước khi biến đổi và kiểm tra hậu điều kiện chỉ còn `{0, 1}`. Ảnh được resize về 256×256 bằng nội suy song tuyến (`INTER_LINEAR`), còn mask bắt buộc dùng láng giềng gần (`INTER_NEAREST`) để tránh tạo giá trị xám ở biên polyp; sau đó chuẩn hóa theo mean/std ImageNet. Nhóm cài đặt 3 mức augmentation trong `src/transforms.py` (chỉ áp cho `train`; `val`/`test` giữ cố định): `none` (chỉ resize + chuẩn hóa), `basic` (mặc định cho E1–E5: lật ngang/dọc $p=0{,}5$, biến đổi affine xoay $\pm 30^\circ$, co giãn $0{,}9\text{–}1{,}1$, dịch chuyển $\pm 6\%$ với `INTER_NEAREST` cho mask, và chỉnh sáng/tương phản $\pm 0{,}2$), và `strong` (E7: thêm `GaussianBlur` hoặc `GaussNoise`, $p=0{,}5$). Toàn bộ phép biến đổi đã được kiểm chứng trực quan trên 16 cặp ảnh–mask (`results/figures/aug_check.png`, `notebooks/check_aug.ipynb`).
+
+**Mô hình CNN và hạ tầng suy luận.** Thành viên A cài đặt hai mô hình nhánh CNN trong `src/models/`: (i) **M1 (U-Net scratch, `unet.py`)** tự cài 4 tầng encoder–decoder (`64→128→256→512`, bottleneck 1024 ở 16×16 có `Dropout2d(0.3)`, upsample bằng `ConvTranspose2d`, **31,04M tham số**); (ii) **M2 (U-Net-ResNet34 pretrained, `unet_r34.py`)** dùng encoder ResNet34 pretrained ImageNet (`segmentation-models-pytorch`, **24,44M tham số**). Song song đó, A đã hoàn thiện module suy luận dùng chung `src/infer.py` và backend FastAPI (`server/app.py`, `server/registry.py`, endpoint `/health`, `/models`, `/predict` kèm unit test) để chạy thử local trước khi nạp checkpoint thật.
 
 ## 3. Phương pháp **[B]**
 
@@ -28,7 +41,18 @@ Sau tuần 2, nhóm đã có pipeline huấn luyện và đánh giá chung (`tra
 
 ### 4.1. U-Net scratch và U-Net-R34 (E1, E2) **[A]**
 
-*(A: bảng dò LR + bảng 3 seed.)*
+**Dò learning rate (40 epoch, seed 0, chọn theo val Dice).**
+- **E1 (U-Net scratch, `results/lr_search_unet.csv`):** `1e-3` → 0,8407; **`3e-4` → 0,8433**; `1e-4` → 0,8377 ⇒ chốt `lr = 3e-4`.
+- **E2 (U-Net-R34 pretrained, `results/lr_search_unet_r34.csv`):** `3e-4` → 0,8959; **`1e-4` → 0,8975**; `3e-5` → 0,8607 ⇒ chốt `lr = 1e-4` (đồng nhất với E5 và E7).
+
+**Kết quả 3 seed trên 100 ảnh test (mean ± std qua seed, `results/a_track/tables.md`):**
+
+| Mô hình | Pretrain | LR | Test Dice | Test IoU | Precision | Recall |
+| --- | --- | --- | --- | --- | --- | --- |
+| U-Net scratch (E1) | Không | 3e-4 | 0,862 ± 0,021 | 0,784 ± 0,027 | 0,879 ± 0,015 | 0,891 ± 0,025 |
+| U-Net-R34 (E2) | ImageNet | 1e-4 | **0,898 ± 0,015** | **0,838 ± 0,020** | **0,893 ± 0,015** | **0,932 ± 0,017** |
+
+**Theo nhóm kích thước polyp (test, 3 seed):** E1 đạt **0,858 ± 0,043** (nhỏ) / **0,873 ± 0,014** (vừa) / **0,843 ± 0,037** (lớn); E2 đạt **0,858 ± 0,028** (nhỏ) / **0,904 ± 0,013** (vừa) / **0,914 ± 0,014** (lớn). Pretrain cải thiện rõ rệt ở polyp vừa (+0,031) và lớn (+0,071), nhưng gần như không đổi ở nhóm polyp nhỏ (< 5% diện tích) — củng cố động lực thử nghiệm hàm loss Tversky ở E5. Kết hợp với §4.2, **Bảng 2×2** cho thấy: (i) khi train từ đầu trên tập nhỏ (800 ảnh), U-Net vượt SegFormer +0,068 Dice nhờ thiên kiến quy nạp cục bộ; (ii) pretrain ImageNet giúp Transformer nhảy vọt +0,098 Dice so với +0,035 của CNN; (iii) khi cùng pretrain, U-Net-R34 (0,898) và SegFormer-B2 (0,892) gần như ngang nhau, nhưng U-Net-R34 nhẹ hơn (24,44M so với 27,35M tham số) và suy luận nhanh (~2,4 ms/ảnh trên GPU).
 
 ### 4.2. SegFormer-B2 (E3, E4) **[B]**
 
@@ -74,7 +98,7 @@ Hình định tính: `results/sam/figures/E6_sam_overlays.png`, gồm 6 ca tệ 
 
 | Loss | Test Dice | Test IoU | Dice polyp nhỏ | Recall | Precision | Số epoch |
 | --- | --- | --- | --- | --- | --- | --- |
-| BCE+Dice (mốc E2) | **[A — E2]** | | | | | |
+| BCE+Dice (mốc E2) | 0,898 ± 0,015 | 0,838 | 0,858 ± 0,028 | 0,932 ± 0,017 | 0,893 ± 0,015 | 48 ± 15 |
 | Dice | 0,887 ± 0,013 | 0,822 | 0,856 ± 0,027 | 0,915 ± 0,023 | 0,892 ± 0,008 | 42 ± 16 |
 | Focal | 0,896 ± 0,007 | 0,832 | 0,849 ± 0,013 | 0,884 ± 0,005 | **0,939 ± 0,012** | 72 ± 25 |
 | Tversky | **0,901 ± 0,007** | **0,840** | **0,878 ± 0,035** | **0,942 ± 0,011** | 0,889 ± 0,006 | 85 ± 17 |
@@ -84,7 +108,7 @@ Hình định tính: `results/sam/figures/E6_sam_overlays.png`, gồm 6 ca tệ 
 | Augmentation | Val Dice | Test Dice | Test IoU | Precision | Recall | Số ảnh Dice < 0,5 |
 | --- | --- | --- | --- | --- | --- | --- |
 | `none` | 0,875 | 0,885 | 0,825 | 0,913 | 0,893 | 6 |
-| `basic` (E2, seed 0) | **[A — E2]** | | | | | |
+| `basic` (E2, seed 0) | 0,897 | 0,884 | 0,819 | 0,892 | 0,912 | 4 |
 | `strong` | 0,889 | 0,878 | 0,808 | 0,871 | 0,921 | 4 |
 
 **Nhận xét.**
@@ -104,13 +128,13 @@ Hình định tính: `results/sam/figures/E6_sam_overlays.png`, gồm 6 ca tệ 
 | `dataset.py`, `transforms.py`, `splits.csv` | A | 20/11 | ✅ Xong |
 | U-Net, U-Net-R34, `build_model` | A | 22/11 | ✅ Xong (có test) |
 | `metrics.py`, `evaluate.py`, `visualize.py` | B | 24/11 | ✅ Xong (có test) |
-| E1, E2 (dò LR + 3 seed) | A | 27/11 | **[A cập nhật]** |
+| E1, E2 (dò LR + 3 seed) | A | 27/11 | ✅ Xong đủ dò LR + 3 seed trên Kaggle GPU (`results/a_track/tables.md`, `results/results.csv`) |
 | E3 SegFormer pretrained (3 seed) | B | 30/11 | ✅ Xong |
 | E4 SegFormer scratch (3 seed) | B | 01/12 | ✅ Xong sớm |
 | E6 SAM: hộp, hộp nhiễu, điểm | C | 29/11 | ✅ Xong cả 3 biến thể (hộp nhiễu chạy 3 seed) |
-| E5 loss (Dice, Focal, Tversky × 3 seed) | C | 01/12 | ✅ Xong sớm (9 run), thiếu mốc E2 |
-| E7 aug (`none`, `strong`) | C | 01/12 | ✅ Xong sớm (2 run), thiếu mốc `basic` từ E2 |
-| API FastAPI + frontend lõi | A, B | 30/11 | **[A, B cập nhật]** |
+| E5 loss (Dice, Focal, Tversky × 3 seed) | C | 01/12 | ✅ Xong đủ cả 4 loss (đã ghép mốc E2) |
+| E7 aug (`none`, `strong`) | C | 01/12 | ✅ Xong đủ 3 mức (`none`, `basic` từ E2, `strong`) |
+| API FastAPI + frontend lõi | A, B | 30/11 | ✅ A đã xong `src/infer.py` + FastAPI local nạp checkpoint thật `unet_best.pth`, `unet_r34_best.pth`; **[B cập nhật frontend]** |
 
 Toàn bộ 30 unit test của repo đều qua sau khi gộp code của ba người (nhánh `dev` và nhánh của C).
 
@@ -120,7 +144,9 @@ Toàn bộ 30 unit test của repo đều qua sau khi gộp code của ba ngư�
 - **Tài nguyên GPU.** Trên RTX 4060 Laptop 8 GB, U-Net-R34 mất khoảng 16–18 s/epoch, nên một run tối đa khoảng 30 phút. 11 run E5/E7 thực tế tốn 3,4 giờ GPU, cộng khoảng 35 phút dò LR. Script hàng đợi chạy tiếp được khi bị ngắt (`--resume` từ `last.pth`) và bỏ qua run đã xong.
 - **SAM nhạy với prompt.** Kết quả SAM đổi mạnh theo loại prompt (0,58–0,92). Vì vậy nhóm phải báo cáo đủ 3 biến thể và ghi rõ đây là cận trên. Chỉ báo cáo hộp GT sẽ làm SAM trông tốt hơn thực tế.
 - **Tích hợp code giữa các nhánh.** Mỗi người làm trên nhánh riêng nên phải gộp `dev` vào nhánh của C để có `build_model` và `metrics.py` thật. Trên Windows, phải đặt `PYTHONIOENCODING=utf-8` để in được tiếng Việt và `PYTHONPATH=.` khi chạy test.
-- **[A, B bổ sung khó khăn của mình.]**
+- **Tài nguyên huấn luyện phần CNN (A).** Máy cá nhân của A chỉ có CPU (không có GPU NVIDIA), nên không thể huấn luyện trực tiếp 6 run chính + 3 run dò LR của E1/E2 tại local. A phải chuyển toàn bộ hàng đợi sang Kaggle GPU (`scripts/run_a_queue.py`, `notebooks/run_e1_e2_kaggle.ipynb`) có cơ chế `--resume` phòng ngắt phiên và tận dụng kết quả dò LR `1e-4` của C cho E2 để rút ngắn thời gian GPU.
+- **Đồng nhất tiền xử lý giữa train/eval và suy luận demo (A).** Khi xây dựng `src/infer.py` và backend FastAPI (`server/`), cần đảm bảo bước resize, chuẩn hóa ImageNet và ngưỡng xác suất $\tau$ khớp với `src/dataset.py` và `src/evaluate.py`, đồng thời tách cơ chế fallback không trọng số để nhóm test được API local trước khi có checkpoint cuối.
+- **[B bổ sung khó khăn của mình.]**
 
 ## 9. Kế hoạch còn lại (01–07/12) **[C]**
 
