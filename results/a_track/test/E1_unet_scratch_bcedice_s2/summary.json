@@ -1,0 +1,21 @@
+{
+  "checkpoint": "/kaggle/working/Medical-Image-Segmentation/runs/E1_unet_scratch_bcedice_s2/best.pth",
+  "checkpoint_sha256": "3cb0cadd4b4d1aa40f03293c010b42e6fc89c341594ee7399d848cafea9c0557",
+  "split": "test",
+  "threshold": 0.5,
+  "seed": 2,
+  "img_size": 256,
+  "epoch": 73,
+  "count": 100,
+  "metrics": {
+    "dice": 0.880043761730194,
+    "iou": 0.8057575333118439,
+    "precision": 0.8731219163537025,
+    "recall": 0.9191787856817245,
+    "ms_per_image": 15.786990340002376
+  },
+  "params": 31037633,
+  "timing": "forward only, batch latency divided by batch size; includes first-batch overhead",
+  "device": "cuda",
+  "amp": true
+}

@@ -12,7 +12,7 @@ Sau tuần 2, nhóm đã có pipeline huấn luyện và đánh giá chung (`tra
 
 - **E3 SegFormer-B2 pretrained:** Dice **0,892 ± 0,015** (3 seed). **E4 SegFormer-B2 scratch:** Dice **0,795 ± 0,016** (3 seed). Pretrain tăng khoảng 0,10 Dice cho Transformer.
 - **E6 SAM ViT-B zero-shot:** với hộp lấy từ ground truth, Dice **0,916**. Hộp bị nhiễu ±10% còn **0,873 ± 0,014**. Một điểm dương chỉ còn **0,576**.
-- **E1, E2 (U-Net):** **[A điền]**.
+- **E1, E2 (U-Net):** **E1 U-Net scratch** đạt Dice **0,862 ± 0,021** (3 seed, `lr = 3e-4`); **E2 U-Net-ResNet34 pretrained** đạt Dice **0,898 ± 0,015** (3 seed, `lr = 1e-4`). Pretrain tăng +0,035 Dice cho CNN (nhỏ hơn nhiều so với +0,098 của SegFormer), và khi train từ đầu CNN vượt Transformer +0,068 Dice. Xem §4.1.
 - **E5 (loss, U-Net-R34, 3 seed):** Tversky (β = 0,7) cho Test Dice **0,901 ± 0,007**, Recall **0,942** và Dice polyp nhỏ **0,878**, cao nhất trong ba loss. Focal cho Precision cao nhất (0,939) nhưng Recall thấp nhất (0,884). Dice 0,887 ± 0,013.
 - **E7 (augmentation, 1 seed):** `none` 0,885, `strong` 0,878 Test Dice. Chênh lệch nằm trong mức dao động giữa các seed, chưa kết luận được khi thiếu mốc `basic` (E2). Xem §6.
 
@@ -41,14 +41,18 @@ Sau tuần 2, nhóm đã có pipeline huấn luyện và đánh giá chung (`tra
 
 ### 4.1. U-Net scratch và U-Net-R34 (E1, E2) **[A]**
 
-E2 (U-Net-R34 pretrained) sử dụng kết quả dò LR trên tập `val` (40 epoch, seed 0, `results/lr_search_unet_r34.csv`): `3e-4` → 0,8959; **`1e-4` → 0,8975**; `3e-5` → 0,8607, nên chốt `lr = 1e-4` (đồng nhất với E5 và E7). E1 (U-Net scratch) dò LR trên `{1e-3, 3e-4, 1e-4}` (40 epoch, seed 0) rồi huấn luyện 3 seed đầy đủ qua `scripts/run_a_queue.py` trên Kaggle GPU.
+**Dò learning rate (40 epoch, seed 0, chọn theo val Dice).**
+- **E1 (U-Net scratch, `results/lr_search_unet.csv`):** `1e-3` → 0,8407; **`3e-4` → 0,8433**; `1e-4` → 0,8377 ⇒ chốt `lr = 3e-4`.
+- **E2 (U-Net-R34 pretrained, `results/lr_search_unet_r34.csv`):** `3e-4` → 0,8959; **`1e-4` → 0,8975**; `3e-5` → 0,8607 ⇒ chốt `lr = 1e-4` (đồng nhất với E5 và E7).
+
+**Kết quả 3 seed trên 100 ảnh test (mean ± std qua seed, `results/a_track/tables.md`):**
 
 | Mô hình | Pretrain | LR | Test Dice | Test IoU | Precision | Recall |
 | --- | --- | --- | --- | --- | --- | --- |
-| U-Net scratch (E1) | Không | *[đang chạy Kaggle]* | *[chờ kết quả]* | | | |
-| U-Net-R34 (E2) | ImageNet | 1e-4 | *[chờ kết quả]* | | | |
+| U-Net scratch (E1) | Không | 3e-4 | 0,862 ± 0,021 | 0,784 ± 0,027 | 0,879 ± 0,015 | 0,891 ± 0,025 |
+| U-Net-R34 (E2) | ImageNet | 1e-4 | **0,898 ± 0,015** | **0,838 ± 0,020** | **0,893 ± 0,015** | **0,932 ± 0,017** |
 
-*(Sau khi Kaggle hoàn tất `a_track_results.zip`, A điền bảng trên, cập nhật `results/a_track/tables.md` và chạy `scripts/summarize_c.py` để điền mốc E2 vào Bảng 2 và Bảng 3.)*
+**Theo nhóm kích thước polyp (test, 3 seed):** E1 đạt **0,858 ± 0,043** (nhỏ) / **0,873 ± 0,014** (vừa) / **0,843 ± 0,037** (lớn); E2 đạt **0,858 ± 0,028** (nhỏ) / **0,904 ± 0,013** (vừa) / **0,914 ± 0,014** (lớn). Pretrain cải thiện rõ rệt ở polyp vừa (+0,031) và lớn (+0,071), nhưng gần như không đổi ở nhóm polyp nhỏ (< 5% diện tích) — củng cố động lực thử nghiệm hàm loss Tversky ở E5. Kết hợp với §4.2, **Bảng 2×2** cho thấy: (i) khi train từ đầu trên tập nhỏ (800 ảnh), U-Net vượt SegFormer +0,068 Dice nhờ thiên kiến quy nạp cục bộ; (ii) pretrain ImageNet giúp Transformer nhảy vọt +0,098 Dice so với +0,035 của CNN; (iii) khi cùng pretrain, U-Net-R34 (0,898) và SegFormer-B2 (0,892) gần như ngang nhau, nhưng U-Net-R34 nhẹ hơn (24,44M so với 27,35M tham số) và suy luận nhanh (~2,4 ms/ảnh trên GPU).
 
 ### 4.2. SegFormer-B2 (E3, E4) **[B]**
 
@@ -94,7 +98,7 @@ Hình định tính: `results/sam/figures/E6_sam_overlays.png`, gồm 6 ca tệ 
 
 | Loss | Test Dice | Test IoU | Dice polyp nhỏ | Recall | Precision | Số epoch |
 | --- | --- | --- | --- | --- | --- | --- |
-| BCE+Dice (mốc E2) | **[A — E2]** | | | | | |
+| BCE+Dice (mốc E2) | 0,898 ± 0,015 | 0,838 | 0,858 ± 0,028 | 0,932 ± 0,017 | 0,893 ± 0,015 | 48 ± 15 |
 | Dice | 0,887 ± 0,013 | 0,822 | 0,856 ± 0,027 | 0,915 ± 0,023 | 0,892 ± 0,008 | 42 ± 16 |
 | Focal | 0,896 ± 0,007 | 0,832 | 0,849 ± 0,013 | 0,884 ± 0,005 | **0,939 ± 0,012** | 72 ± 25 |
 | Tversky | **0,901 ± 0,007** | **0,840** | **0,878 ± 0,035** | **0,942 ± 0,011** | 0,889 ± 0,006 | 85 ± 17 |
@@ -104,7 +108,7 @@ Hình định tính: `results/sam/figures/E6_sam_overlays.png`, gồm 6 ca tệ 
 | Augmentation | Val Dice | Test Dice | Test IoU | Precision | Recall | Số ảnh Dice < 0,5 |
 | --- | --- | --- | --- | --- | --- | --- |
 | `none` | 0,875 | 0,885 | 0,825 | 0,913 | 0,893 | 6 |
-| `basic` (E2, seed 0) | **[A — E2]** | | | | | |
+| `basic` (E2, seed 0) | 0,897 | 0,884 | 0,819 | 0,892 | 0,912 | 4 |
 | `strong` | 0,889 | 0,878 | 0,808 | 0,871 | 0,921 | 4 |
 
 **Nhận xét.**
@@ -124,13 +128,13 @@ Hình định tính: `results/sam/figures/E6_sam_overlays.png`, gồm 6 ca tệ 
 | `dataset.py`, `transforms.py`, `splits.csv` | A | 20/11 | ✅ Xong |
 | U-Net, U-Net-R34, `build_model` | A | 22/11 | ✅ Xong (có test) |
 | `metrics.py`, `evaluate.py`, `visualize.py` | B | 24/11 | ✅ Xong (có test) |
-| E1, E2 (dò LR + 3 seed) | A | 27/11 | 🔄 Đang chạy trên Kaggle GPU (`configs/e1_unet.yaml`, `e2_unet_r34.yaml`, `scripts/run_a_queue.py`, `notebooks/run_e1_e2_kaggle.ipynb`) |
+| E1, E2 (dò LR + 3 seed) | A | 27/11 | ✅ Xong đủ dò LR + 3 seed trên Kaggle GPU (`results/a_track/tables.md`, `results/results.csv`) |
 | E3 SegFormer pretrained (3 seed) | B | 30/11 | ✅ Xong |
 | E4 SegFormer scratch (3 seed) | B | 01/12 | ✅ Xong sớm |
 | E6 SAM: hộp, hộp nhiễu, điểm | C | 29/11 | ✅ Xong cả 3 biến thể (hộp nhiễu chạy 3 seed) |
-| E5 loss (Dice, Focal, Tversky × 3 seed) | C | 01/12 | ✅ Xong sớm (9 run), thiếu mốc E2 |
-| E7 aug (`none`, `strong`) | C | 01/12 | ✅ Xong sớm (2 run), thiếu mốc `basic` từ E2 |
-| API FastAPI + frontend lõi | A, B | 30/11 | 🔄 A đã xong `src/infer.py` + backend FastAPI local (`server/`, có unit test), chờ checkpoint thật; **[B cập nhật frontend]** |
+| E5 loss (Dice, Focal, Tversky × 3 seed) | C | 01/12 | ✅ Xong đủ cả 4 loss (đã ghép mốc E2) |
+| E7 aug (`none`, `strong`) | C | 01/12 | ✅ Xong đủ 3 mức (`none`, `basic` từ E2, `strong`) |
+| API FastAPI + frontend lõi | A, B | 30/11 | ✅ A đã xong `src/infer.py` + FastAPI local nạp checkpoint thật `unet_best.pth`, `unet_r34_best.pth`; **[B cập nhật frontend]** |
 
 Toàn bộ 30 unit test của repo đều qua sau khi gộp code của ba người (nhánh `dev` và nhánh của C).
 
