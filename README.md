@@ -102,6 +102,27 @@ report/       báo cáo ACL
 
 ## 7. Phần việc riêng theo thành viên
 
+### Phần CNN (E1, E2) và Backend FastAPI của A (Thái)
+
+- **Mô hình:** `src/models/unet.py` (M1 — U-Net tự cài, 31,04M tham số) và `src/models/unet_r34.py` (M2 — U-Net + ResNet34 ImageNet qua `segmentation-models-pytorch`, 24,44M tham số), đăng ký qua `src/models/__init__.py`.
+- **Chạy thực nghiệm E1 & E2 (trên GPU local hoặc Kaggle qua `notebooks/run_e1_e2_kaggle.ipynb`):**
+  ```bash
+  python scripts/run_a_queue.py --stages e2 e1 --seeds 0 1 2 --no-wandb
+  python scripts/plot_a_figures.py   # sinh hình learning curve, Bảng 2x2 và phân tích lỗi
+  ```
+- **Kết quả chính (3 seed, 100 ảnh test Kvasir-SEG, 256×256, ngưỡng 0,5):**
+  - **E1 (U-Net scratch, `lr=3e-4`):** Test Dice **0.8624 ± 0.0209**, Test IoU **0.7844 ± 0.0268**.
+  - **E2 (U-Net-R34 pretrained, `lr=1e-4`):** Test Dice **0.8978 ± 0.0147**, Test IoU **0.8376 ± 0.0197**.
+  - Chi tiết bảng tổng hợp: [`results/a_track/tables.md`](results/a_track/tables.md), [`results/a_track/worst10_cnn.csv`](results/a_track/worst10_cnn.csv), hình tại `results/figures/a_track/` và nháp báo cáo cuối tại [`report/thai/sections_3_1_4_5_1.md`](report/thai/sections_3_1_4_5_1.md).
+- **Chạy Backend FastAPI local (`server/`):**
+  Đặt checkpoint (`unet_best.pth`, `unet_r34_best.pth`, `segformer_best.pth`) vào `server/checkpoints/` rồi chạy từ thư mục gốc repo:
+  ```powershell
+  .\medical_venv\Scripts\uvicorn server.app:app --reload --port 7860
+  ```
+  Endpoint: `GET /health`, `GET /models`, `POST /predict` (`file`, `model`, `threshold`). Chi tiết: [`server/README.md`](server/README.md).
+
+### Phần Transformer (E3, E4) của B (Long)
+
 Phần Transformer của Long (B) nằm trong [`tracks/long/`](tracks/long/README.md): model, trainer, cấu hình và test riêng. Xem hướng dẫn chạy và theo dõi log tại đó.
 
 Dataset, transforms, metrics và split dùng chung vẫn nằm ở `src/` và `data/` để CNN/Transformer dùng cùng chuẩn đánh giá. Log/checkpoint riêng của Long nằm tại `runs/long/` (không commit).
