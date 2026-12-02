@@ -14,7 +14,7 @@ Sau tuần 2, nhóm đã có pipeline huấn luyện và đánh giá chung (`tra
 - **E6 SAM ViT-B zero-shot:** với hộp lấy từ ground truth, Dice **0,916**. Hộp bị nhiễu ±10% còn **0,873 ± 0,014**. Một điểm dương chỉ còn **0,576**.
 - **E1, E2 (U-Net):** **E1 U-Net scratch** đạt Dice **0,862 ± 0,021** (3 seed, `lr = 3e-4`); **E2 U-Net-ResNet34 pretrained** đạt Dice **0,898 ± 0,015** (3 seed, `lr = 1e-4`). Pretrain tăng +0,035 Dice cho CNN (nhỏ hơn nhiều so với +0,098 của SegFormer), và khi train từ đầu CNN vượt Transformer +0,068 Dice. Xem §4.1.
 - **E5 (loss, U-Net-R34, 3 seed):** Tversky (β = 0,7) cho Test Dice **0,901 ± 0,007**, Recall **0,942** và Dice polyp nhỏ **0,878**, cao nhất trong ba loss. Focal cho Precision cao nhất (0,939) nhưng Recall thấp nhất (0,884). Dice 0,887 ± 0,013.
-- **E7 (augmentation, 1 seed):** `none` 0,885, `strong` 0,878 Test Dice. Chênh lệch nằm trong mức dao động giữa các seed, chưa kết luận được khi thiếu mốc `basic` (E2). Xem §6.
+- **E7 (augmentation, 1 seed):** `none` 0,885, `basic` (E2 seed 0) 0,884, `strong` 0,878 Test Dice. Cả ba chênh nhau nhỏ hơn std giữa seed của E2 (0,015), nên chưa thấy augmentation tạo khác biệt rõ trên test. Xem §6.
 
 ## 2. Dữ liệu và thiết lập **[A]**
 
@@ -52,7 +52,7 @@ Sau tuần 2, nhóm đã có pipeline huấn luyện và đánh giá chung (`tra
 | U-Net scratch (E1) | Không | 3e-4 | 0,862 ± 0,021 | 0,784 ± 0,027 | 0,879 ± 0,015 | 0,891 ± 0,025 |
 | U-Net-R34 (E2) | ImageNet | 1e-4 | **0,898 ± 0,015** | **0,838 ± 0,020** | **0,893 ± 0,015** | **0,932 ± 0,017** |
 
-**Theo nhóm kích thước polyp (test, 3 seed):** E1 đạt **0,858 ± 0,043** (nhỏ) / **0,873 ± 0,014** (vừa) / **0,843 ± 0,037** (lớn); E2 đạt **0,858 ± 0,028** (nhỏ) / **0,904 ± 0,013** (vừa) / **0,914 ± 0,014** (lớn). Pretrain cải thiện rõ rệt ở polyp vừa (+0,031) và lớn (+0,071), nhưng gần như không đổi ở nhóm polyp nhỏ (< 5% diện tích) — củng cố động lực thử nghiệm hàm loss Tversky ở E5. Kết hợp với §4.2, **Bảng 2×2** cho thấy: (i) khi train từ đầu trên tập nhỏ (800 ảnh), U-Net vượt SegFormer +0,068 Dice nhờ thiên kiến quy nạp cục bộ; (ii) pretrain ImageNet giúp Transformer nhảy vọt +0,098 Dice so với +0,035 của CNN; (iii) khi cùng pretrain, U-Net-R34 (0,898) và SegFormer-B2 (0,892) gần như ngang nhau, nhưng U-Net-R34 nhẹ hơn (24,44M so với 27,35M tham số) và suy luận nhanh (~2,4 ms/ảnh trên GPU).
+**Theo nhóm kích thước polyp (test, 3 seed):** E1 đạt **0,858 ± 0,043** (nhỏ) / **0,873 ± 0,014** (vừa) / **0,843 ± 0,037** (lớn); E2 đạt **0,858 ± 0,028** (nhỏ) / **0,904 ± 0,013** (vừa) / **0,914 ± 0,014** (lớn). Pretrain cải thiện rõ rệt ở polyp vừa (+0,031) và lớn (+0,071), nhưng gần như không đổi ở nhóm polyp nhỏ (< 5% diện tích) — củng cố động lực thử nghiệm hàm loss Tversky ở E5. Kết hợp với §4.2, **Bảng 2×2** cho thấy: (i) khi train từ đầu trên tập nhỏ (800 ảnh), U-Net vượt SegFormer +0,068 Dice nhờ thiên kiến quy nạp cục bộ; (ii) pretrain ImageNet giúp Transformer nhảy vọt +0,098 Dice so với +0,035 của CNN; (iii) khi cùng pretrain, U-Net-R34 (0,898) và SegFormer-B2 (0,892) gần như ngang nhau, nhưng U-Net-R34 nhẹ hơn (24,44M so với 27,35M tham số). Thời gian suy luận (~2,4 ms/ảnh của E2) đo trên GPU Kaggle, còn số của SegFormer đo trên CPU, nên không dùng để so tốc độ giữa hai kiến trúc.
 
 ### 4.2. SegFormer-B2 (E3, E4) **[B]**
 
@@ -117,12 +117,12 @@ Hình định tính: `results/sam/figures/E6_sam_overlays.png`, gồm 6 ca tệ 
 2. **Focal là trường hợp ngược lại.** α = 0,25 giảm trọng số của lớp polyp, nên mô hình "thận trọng": Precision cao nhất (0,939) nhưng Recall thấp nhất. Với bài toán nội soi, bỏ sót polyp nguy hiểm hơn báo nhầm, nên lựa chọn này kém phù hợp.
 3. **Về Dice tổng, ba loss gần như ngang nhau** (0,887–0,901, chênh tối đa khoảng 1–2 std). Khác biệt thật nằm ở cân bằng Precision/Recall, không phải ở Dice tổng.
 4. **Dice loss thuần kém ổn định nhất:** std Test Dice lớn nhất (0,013); seed 2 đạt val Dice tốt nhất ngay ở epoch 10 rồi dừng sớm ở epoch 25, Test Dice chỉ 0,875. Tversky ngược lại học chậm và lâu hơn (85 epoch trung bình, 1 seed chạy hết 100 epoch), tức tốn gấp đôi thời gian GPU so với Dice.
-5. **E7: chưa kết luận được.** `strong` có val Dice cao hơn `none` (0,889 so với 0,875) nhưng Test Dice thấp hơn (0,878 so với 0,885); cả hai chênh lệch đều nhỏ hơn mức dao động giữa seed quan sát ở E5 (≈ 0,01), và chỉ có 1 seed. `strong` dịch cân bằng sang Recall (0,921) và giảm số ảnh hỏng nặng (4 so với 6), nhưng biên kém chính xác hơn (IoU 0,808). `strong` dừng sớm ở epoch 30 (tốt nhất ở epoch 15): augmentation mạnh làm val Dice dao động, nên patience 15 có thể cắt ngắn quá trình học. Cần mốc `basic` của E2 để hoàn tất bảng.
-6. **So với các mô hình khác:** U-Net-R34 + Tversky (0,901 ± 0,007) nhỉnh hơn SegFormer-B2 pretrained E3 (0,892 ± 0,015, lưu ý E3 chạy 40 epoch) và chỉ kém SAM được cho hộp GT (0,916) 0,015 Dice, trong khi không cần prompt.
+5. **E7: chưa kết luận được.** `strong` có val Dice cao hơn `none` (0,889 so với 0,875) nhưng Test Dice thấp hơn (0,878 so với 0,885); cả hai chênh lệch đều nhỏ hơn mức dao động giữa seed quan sát ở E5 (≈ 0,01), và chỉ có 1 seed. `strong` dịch cân bằng sang Recall (0,921) và giảm số ảnh hỏng nặng (4 so với 6), nhưng biên kém chính xác hơn (IoU 0,808). `strong` dừng sớm ở epoch 30 (tốt nhất ở epoch 15): augmentation mạnh làm val Dice dao động, nên patience 15 có thể cắt ngắn quá trình học. Với mốc `basic` của E2 (seed 0: val 0,897, test 0,884, 4 ảnh Dice < 0,5), ba mức augmentation cho Test Dice trong khoảng 0,878–0,885, nhỏ hơn std giữa seed của E2 (0,015). `basic` có val Dice cao nhất, nhưng với 1 seed chưa đủ để khẳng định mức nào tốt hơn trên test.
+6. **So với mốc BCE+Dice (E2) và các mô hình khác:** Tversky gần như ngang E2 về Dice tổng (0,901 so với 0,898), nhưng nhỉnh hơn về Recall (0,942 so với 0,932) và Dice polyp nhỏ (0,878 so với 0,858; nhóm chỉ 18 ảnh nên cần thận trọng). U-Net-R34 + Tversky cũng nhỉnh hơn SegFormer-B2 pretrained E3 (0,892 ± 0,015, lưu ý E3 chạy 40 epoch) và chỉ kém SAM được cho hộp GT (0,916) 0,015 Dice, trong khi không cần prompt.
 
 ## 7. Tiến độ so với kế hoạch **[C]**
 
-| Hạng mục | Người | Hạn | Trạng thái (27/11) |
+| Hạng mục | Người | Hạn | Trạng thái (02/12) |
 | --- | --- | --- | --- |
 | `train.py`, `losses.py`, W&B | C | 20/11 | ✅ Xong, 6/6 + 10/10 test; W&B project `btl-medseg` đã log |
 | `dataset.py`, `transforms.py`, `splits.csv` | A | 20/11 | ✅ Xong |
@@ -136,11 +136,11 @@ Hình định tính: `results/sam/figures/E6_sam_overlays.png`, gồm 6 ca tệ 
 | E7 aug (`none`, `strong`) | C | 01/12 | ✅ Xong đủ 3 mức (`none`, `basic` từ E2, `strong`) |
 | API FastAPI + frontend lõi | A, B | 30/11 | ✅ A đã xong `src/infer.py` + FastAPI local nạp checkpoint thật `unet_best.pth`, `unet_r34_best.pth`; **[B cập nhật frontend]** |
 
-Toàn bộ 30 unit test của repo đều qua sau khi gộp code của ba người (nhánh `dev` và nhánh của C).
+Toàn bộ 36 unit test của repo (`tests/` và `tracks/long/tests/`) đều qua sau khi gộp code của ba người vào `dev` (chạy lại ngày 02/12).
 
 ## 8. Khó khăn **[C]**
 
-- **Phụ thuộc LR của E2.** E5 và E7 phải dùng LR tốt nhất của U-Net-R34. Đến 27/11 chưa có số này. Để không chặn tiến độ, C dò LR theo đúng giao thức §4.3 (`{3e-4, 1e-4, 3e-5}`, 40 epoch, seed 0, chọn theo val Dice, không nhìn test) bằng `scripts/run_c_queue.py`. Kết quả val Dice: 3e-4 → 0,896; **1e-4 → 0,898**; 3e-5 → 0,861, nên chọn 1e-4 (khớp với giá trị mặc định trong `base.yaml`). Khi A chốt LR, nhóm sẽ đối chiếu; nếu khác, E5/E7 chạy lại bằng `--lr`.
+- **Phụ thuộc LR của E2.** E5 và E7 phải dùng LR tốt nhất của U-Net-R34. Đến 27/11 chưa có số này. Để không chặn tiến độ, C dò LR theo đúng giao thức §4.3 (`{3e-4, 1e-4, 3e-5}`, 40 epoch, seed 0, chọn theo val Dice, không nhìn test) bằng `scripts/run_c_queue.py`. Kết quả val Dice: 3e-4 → 0,896; **1e-4 → 0,898**; 3e-5 → 0,861, nên chọn 1e-4 (khớp với giá trị mặc định trong `base.yaml`). A dùng đúng LR 1e-4 này cho E2, nên E5/E7 không phải chạy lại.
 - **Tài nguyên GPU.** Trên RTX 4060 Laptop 8 GB, U-Net-R34 mất khoảng 16–18 s/epoch, nên một run tối đa khoảng 30 phút. 11 run E5/E7 thực tế tốn 3,4 giờ GPU, cộng khoảng 35 phút dò LR. Script hàng đợi chạy tiếp được khi bị ngắt (`--resume` từ `last.pth`) và bỏ qua run đã xong.
 - **SAM nhạy với prompt.** Kết quả SAM đổi mạnh theo loại prompt (0,58–0,92). Vì vậy nhóm phải báo cáo đủ 3 biến thể và ghi rõ đây là cận trên. Chỉ báo cáo hộp GT sẽ làm SAM trông tốt hơn thực tế.
 - **Tích hợp code giữa các nhánh.** Mỗi người làm trên nhánh riêng nên phải gộp `dev` vào nhánh của C để có `build_model` và `metrics.py` thật. Trên Windows, phải đặt `PYTHONIOENCODING=utf-8` để in được tiếng Việt và `PYTHONPATH=.` khi chạy test.
@@ -154,7 +154,7 @@ Toàn bộ 30 unit test của repo đều qua sau khi gộp code của ba ngư�
 | --- | --- |
 | 30/11 | Họp M2: chốt bảng v1 (E1–E4, E6) và quyết định có chạy ISIC không. Nộp Milestone |
 | 01/12 | Ghép mốc E2 của A vào bảng **E5** và **E7** (`basic`). Nếu còn GPU: chạy thêm seed 1, 2 cho E7 để kết luận chắc hơn. A, B chạy ISIC nếu được duyệt. Làm trang Benchmark tĩnh trên web |
-| 02/12 | Deploy API thật trên HF Space. Frontend: chế độ so sánh 2–3 mô hình và thư viện ảnh mẫu. Xuất toàn bộ hình |
+| 02/12 | Chạy API FastAPI local với checkpoint thật (M1, M2, M3). Frontend: chế độ so sánh 2–3 mô hình và thư viện ảnh mẫu. Xuất toàn bộ hình |
 | 03/12 | **Code freeze**: khoá bảng số và hình. Viết README |
 | 04–05/12 | Viết báo cáo cuối theo phân công §10.4. Deploy Vercel, quay video demo dự phòng, làm slide |
 | 06–07/12 | Đọc chéo, tập thuyết trình bấm giờ, mock vấn đáp. Nộp |

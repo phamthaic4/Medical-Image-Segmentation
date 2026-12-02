@@ -1,0 +1,11 @@
+A,B,question,mean_dice_A,mean_dice_B,mean_diff,ci95_low,ci95_high,median_diff,A_better,B_better,p_wilcoxon,p_holm,significant
+E2,E1,Pretrain cho CNN,0.897854,0.862447,0.035407,0.016484,0.054396,0.016042,69,31,9e-06,6.9e-05,True
+E3,E4,Pretrain cho Transformer,0.892351,0.794714,0.097637,0.068629,0.130874,0.05033,92,8,0.0,0.0,True
+E1,E4,CNN vs Transformer khi train từ đầu,0.862447,0.794714,0.067733,0.041767,0.097505,0.041068,80,20,0.0,0.0,True
+E2,E3,CNN vs Transformer khi cùng pretrain,0.897854,0.892351,0.005503,-0.004567,0.015768,0.003362,64,36,0.057702,0.28851,False
+E5_tversky,E2,Tversky vs BCE+Dice,0.900523,0.897854,0.002668,-0.008983,0.014688,0.00093,53,47,0.437123,1.0,False
+E5_focal,E2,Focal vs BCE+Dice,0.896409,0.897854,-0.001446,-0.016209,0.013612,-0.001731,47,53,0.491664,1.0,False
+E5_dice,E2,Dice vs BCE+Dice,0.887437,0.897854,-0.010418,-0.02105,-6e-06,-0.002957,41,59,0.026108,0.15665,False
+E7_strong,E7_basic,Aug strong vs basic (1 seed),0.877565,0.884115,-0.00655,-0.031216,0.01683,-0.001461,48,52,0.41711,1.0,False
+E7_none,E7_basic,Aug none vs basic (1 seed),0.885197,0.884115,0.001082,-0.029543,0.027659,0.010455,67,32,0.000564,0.003947,True
+E6_box,E2,SAM hộp GT (cận trên) vs U-Net-R34,0.915784,0.897854,0.01793,-0.012168,0.049252,-0.004925,42,58,0.99177,1.0,False
