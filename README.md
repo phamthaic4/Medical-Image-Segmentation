@@ -109,7 +109,9 @@ report/       báo cáo ACL
   ```bash
   python scripts/run_a_queue.py --stages e2 e1 --seeds 0 1 2 --no-wandb
   python scripts/plot_a_figures.py   # sinh hình learning curve, Bảng 2x2 và phân tích lỗi
+  python scripts/build_results_final.py   # results_final.csv (E1–E7) + kiểm định Wilcoxon theo cặp
   ```
+  Log huấn luyện từng epoch của 9 run (E1, E2, dò LR E1) được lưu tại `results/a_track/logs/`.
 - **Kết quả chính (3 seed, 100 ảnh test Kvasir-SEG, 256×256, ngưỡng 0,5):**
   - **E1 (U-Net scratch, `lr=3e-4`):** Test Dice **0.8624 ± 0.0209**, Test IoU **0.7844 ± 0.0268**.
   - **E2 (U-Net-R34 pretrained, `lr=1e-4`):** Test Dice **0.8978 ± 0.0147**, Test IoU **0.8376 ± 0.0197**.
