@@ -9,4 +9,5 @@ numpy>=1.26
 opencv-python-headless>=4.9
 albumentations>=2.0
 segmentation-models-pytorch>=0.4
+transformers>=4.40  # SegFormer-B2 (tracks/long/models/segformer.py)
 huggingface-hub>=0.24

@@ -1,0 +1,186 @@
+@import "tailwindcss";
+
+/* ── Bảng màu & kiểu chữ ──────────────────────────────────────────────
+   Phong cách sạch, bo tròn kiểu trợ lý AI hiện đại: nền trắng, bề mặt xám
+   xanh rất nhạt, một màu nhấn xanh lá. Mask màu xanh lá sáng — màu bổ sung
+   của niêm mạc đỏ nên tương phản tốt. Màu định danh mô hình lấy 3 slot đầu
+   của bảng categorical đã kiểm định CVD (blue / orange / aqua).          */
+@theme {
+  --color-paper: #ffffff;
+  --color-paper-2: #f0f5f1;
+  --color-card: #ffffff;
+  --color-ink: #1f1f1f;
+  --color-ink-2: #444746;
+  --color-muted: #5f6662;
+  --color-faint: #9aa29d;
+  --color-line: #e3ebe5;
+  --color-line-2: #cfdad2;
+
+  --color-accent: #188038;
+  --color-accent-2: #0d652d;
+  --color-accent-soft: #e6f4ea;
+  --color-accent-bright: #34a853;
+  --color-mask: #3ae387;
+  --color-gt: #ffc23d;
+
+  --color-m-unet: #257de0;
+  --color-m-unet_r34: #f47230;
+  --color-m-segformer: #00b894;
+
+  --color-warn: #b45309;
+  --color-warn-soft: #fef4e2;
+  --color-danger: #b42318;
+  --color-danger-soft: #fdecea;
+
+  /* Font hệ thống như ChatGPT, Claude, Facebook: Segoe UI (Windows), San Francisco (Mac), Roboto (Android) */
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+  --font-display: var(--font-sans);
+  --font-mono: ui-monospace, "Cascadia Mono", Consolas, "SF Mono", Menlo, monospace;
+
+  --radius-xl: 14px;
+  --radius-2xl: 24px;
+
+  --shadow-card: 0 1px 2px rgb(16 40 24 / 0.05), 0 6px 20px -10px rgb(16 40 24 / 0.10);
+  --shadow-lift: 0 2px 4px rgb(16 40 24 / 0.06), 0 16px 36px -14px rgb(16 40 24 / 0.22);
+
+  --animate-scan: scan 1.6s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+  --animate-fade-in: fade-in 0.35s ease-out both;
+  --animate-pulse-dot: pulse-dot 1.8s ease-in-out infinite;
+
+  @keyframes scan {
+    0% { transform: translateY(-100%); }
+    100% { transform: translateY(100%); }
+  }
+  @keyframes fade-in {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes pulse-dot {
+    0%, 100% { box-shadow: 0 0 0 0 currentColor; }
+    50% { box-shadow: 0 0 0 4px transparent; }
+  }
+}
+
+@layer base {
+  html {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    font-family: var(--font-sans);
+    background:
+      radial-gradient(1100px 420px at 18% -120px, rgb(52 168 83 / 0.13), transparent 70%),
+      radial-gradient(900px 380px at 92% -160px, rgb(0 184 148 / 0.10), transparent 70%),
+      var(--color-paper);
+    background-repeat: no-repeat;
+    min-height: 100dvh;
+  }
+  ::selection {
+    background: var(--color-accent-soft);
+    color: var(--color-accent-2);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+}
+
+@layer components {
+  .card {
+    background: var(--color-card);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-2xl);
+    box-shadow: var(--shadow-card);
+  }
+  .eyebrow {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+  /* Chữ gradient xanh lá cho tiêu đề */
+  .text-gradient {
+    background: linear-gradient(92deg, #0d652d 0%, #188038 30%, #2fa65a 62%, #12a58a 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    padding-bottom: 0.06em;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, #1e8e3e, #12a58a);
+    color: #fff;
+  }
+  .num {
+    font-variant-numeric: tabular-nums;
+  }
+  .checker {
+    background-color: #1b1d22;
+    background-image:
+      linear-gradient(45deg, #23262c 25%, transparent 25%),
+      linear-gradient(-45deg, #23262c 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #23262c 75%),
+      linear-gradient(-45deg, transparent 75%, #23262c 75%);
+    background-size: 16px 16px;
+    background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+  }
+  .hatch {
+    background-image: repeating-linear-gradient(135deg, currentColor 0 1.5px, transparent 1.5px 5px);
+  }
+}
+
+/* Thanh trượt tùy biến */
+input[type="range"].range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 22px;
+  background: transparent;
+  cursor: pointer;
+}
+input[type="range"].range::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(to right, var(--color-accent) 0 var(--fill, 50%), var(--color-line-2) var(--fill, 50%) 100%);
+}
+input[type="range"].range::-moz-range-track {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--color-line-2);
+}
+input[type="range"].range::-moz-range-progress {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--color-accent);
+}
+input[type="range"].range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  margin-top: -7px;
+  border-radius: 999px;
+  background: var(--color-card);
+  border: 1.5px solid var(--color-accent);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.18);
+  transition: transform 0.15s ease;
+}
+input[type="range"].range::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: var(--color-card);
+  border: 1.5px solid var(--color-accent);
+}
+input[type="range"].range:active::-webkit-slider-thumb {
+  transform: scale(1.12);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}

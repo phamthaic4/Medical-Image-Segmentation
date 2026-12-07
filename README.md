@@ -123,6 +123,42 @@ report/       báo cáo ACL
   ```
   Endpoint: `GET /health`, `GET /models`, `POST /predict` (`file`, `model`, `threshold`). Chi tiết: [`server/README.md`](server/README.md).
 
+### Phần Training loop, Loss (E5), Augmentation (E7) và SAM (E6) của C (Linh)
+
+- **Vòng lặp huấn luyện chung — `src/train.py`:** dùng cho mọi mô hình CNN. AdamW (weight decay 1e-4), warmup 3 epoch rồi cosine (cập nhật mỗi bước), AMP fp16 + `GradScaler`, tối đa 100 epoch, batch 16, dừng sớm khi val Dice không tăng sau 15 epoch. Lưu `best.pth` (val Dice cao nhất) và `last.pth` (để `--resume`); test chỉ chạy một lần trên `best.pth` và ghi 1 dòng vào `results/results.csv`.
+  ```powershell
+  python src/train.py --config configs/debug.yaml                                   # chạy thử với dữ liệu giả, không cần Kvasir
+  python src/train.py --config configs/e5_unet_r34_tversky.yaml --set seed=1 optim.lr=1e-4
+  python src/train.py --config configs/e5_unet_r34_tversky.yaml --set seed=1 --resume  # chạy tiếp khi bị ngắt
+  ```
+  Config kế thừa `configs/base.yaml` qua khoá `base:` và chỉ ghi phần khác, nên mỗi thí nghiệm khác mốc E2 đúng một yếu tố. `--set khoá=giá_trị` ghi đè bất kỳ khoá nào.
+- **Hàm loss — `src/losses.py`:** `build_loss(name)` với `bce | dice | focal | tversky | bce_dice | focal_dice`. Dice và Tversky tính theo từng ảnh rồi lấy trung bình; mọi loss nhận logits chưa sigmoid và tính ở float32 (an toàn với AMP). Focal: γ = 2, α = 0,25. Tversky: α = 0,3 (FP), β = 0,7 (FN).
+- **Chạy toàn bộ E5 + E7:**
+  ```powershell
+  python scripts/run_c_queue.py --lr 1e-4     # bỏ --lr để tự dò LR {3e-4, 1e-4, 3e-5} trên val
+  python scripts/summarize_c.py              # sinh results/c_track/tables.md
+  ```
+  Hàng đợi an toàn khi bị ngắt: run đã có trong `results.csv` thì bỏ qua, run dở thì tự `--resume`.
+- **SAM zero-shot — `src/sam_eval.py`:** `facebook/sam-vit-base` qua Hugging Face, không fine-tune. Prompt sinh từ mask thật: hộp GT, hộp nhiễu ±10% (3 seed), một điểm sâu nhất trong polyp (distance transform). Image encoder chạy một lần mỗi ảnh, embedding dùng lại cho mọi prompt.
+  ```powershell
+  python src/sam_eval.py --prompt box --limit 5                    # thử nhanh 5 ảnh (lần đầu tải ~375 MB)
+  python src/sam_eval.py --prompt all --seeds 0 1 2 --save-vis 6   # E6 đầy đủ, ~3 phút trên GPU
+  ```
+  Vì prompt lấy từ ground truth, kết quả E6 là **cận trên lạc quan**, không so sánh ngang hàng với mô hình có giám sát.
+- **Kết quả chính (100 ảnh test, mean ± std qua 3 seed):**
+  - **E5:** Tversky Dice **0.9005 ± 0.0072**, Recall **0.9417** (cao nhất); Focal Precision **0.9392** (cao nhất); mốc BCE+Dice 0.8978 ± 0.0147; Dice 0.8874 ± 0.0125.
+  - **E7 (1 seed):** none 0.8852 · basic 0.8841 · strong 0.8776 — chênh nhỏ hơn nhiễu giữa seed.
+  - **E6:** hộp GT **0.9158** · hộp nhiễu 0.8733 ± 0.0143 · một điểm 0.5755.
+  - Bảng đầy đủ: [`results/c_track/tables.md`](results/c_track/tables.md); nháp báo cáo cuối: [`report/linh/sections_abs_1_3_3_3_4_5_3_6.md`](report/linh/sections_abs_1_3_3_3_4_5_3_6.md).
+- **Test:** `$env:PYTHONPATH="."; python -m pytest -q tests/test_losses.py tests/test_train.py tests/test_sam_eval.py`
+- **Demo web — `web/` (Next.js 16 + TypeScript + Tailwind):** 3 trang *Phân đoạn* (upload/ảnh mẫu, chọn mô hình, ngưỡng τ, overlay mask, heatmap, Dice so với GT), *So sánh mô hình* (2–3 mô hình cạnh nhau + độ đồng thuận) và *Benchmark* (kết quả E1–E7, SAM, kiểm định theo cặp — tĩnh, không cần backend). Gồm cả phần lõi của B và phần phụ của C (§8.4).
+  ```powershell
+  .\run_demo.bat                       # chạy demo local: backend :7860 + web http://localhost:3000
+  .\run_demo.bat -Public              # như trên + link công khai https://….trycloudflare.com (không cần tài khoản)
+  python scripts/export_web_data.py    # sinh lại ảnh mẫu + số liệu Benchmark khi kết quả thay đổi
+  ```
+  Deploy theo §8: backend lên Hugging Face Space bằng `python scripts/deploy_space.py --checkpoints server/checkpoints`, frontend lên Vercel bằng `scripts\deploy_web.ps1 -ApiUrl <URL Space>`; chưa có tài khoản thì `run_demo.bat -Public` cho link công khai từ chính máy chạy demo; `run_demo.bat` là phương án dự phòng chạy local. Hướng dẫn từng bước, checklist trước giờ thuyết trình và kịch bản video demo dự phòng: [`web/README.md`](web/README.md).
+
 ### Phần Transformer (E3, E4) của B (Long)
 
 Phần Transformer của Long (B) nằm trong [`tracks/long/`](tracks/long/README.md): model, trainer, cấu hình và test riêng. Xem hướng dẫn chạy và theo dõi log tại đó.
@@ -167,7 +203,7 @@ Chi tiết và lịch sử quyết định: [PLAN_PROPOSAL.md](tracks/long/PLAN_
 | E4 scratch | Hoàn tất 3 LR và 3 seed; chọn LR 0.0001, budget 100. Test GPU đủ 3 seed đã hoàn tất, Dice 0.794711 ± 0.015694; artifact CPU đã khôi phục và xác minh | 01/12 |
 | `evaluate.py`, `visualize.py` | Đã có code, test và kết quả thật cho cả 3 seed E4: CSV từng ảnh, curve, overlay và TP/FP/FN trên validation | 24/11 |
 | Khung ACL, nội dung báo cáo và slide của B | Đã có nháp Markdown §2/§3.2/§4.3 và phân tích E3/E4; chưa ghép template ACL hoặc làm slide | Theo lịch nhóm |
-| Frontend Next.js lõi | Chưa có implementation trong `web/` | 30/11 |
+| Frontend Next.js lõi | Đã có trong `web/` (Linh làm cùng phần so sánh/Benchmark của C, 07/12) | 30/11 |
 | Test và tổng hợp | E3/E4 đủ 3 seed, 600 ảnh test; đã rà soát 25 ảnh worst-10 duy nhất, phân loại lỗi và tạo 8 Grad-CAM. Bảng 2×2 toàn nhóm còn chờ; ISIC tùy chọn | 02/12 |
 
 Ưu tiên: bàn giao kết quả test đã xác minh; hoàn thiện khung ACL và frontend lõi, rồi phân tích với track CNN. Danh sách đầy đủ việc còn lại sau đối chiếu toàn bộ kế hoạch ở [README Long](tracks/long/README.md#đối-chiếu-toàn-bộ-kế-hoạch-việc-b-còn-lại--23112026).

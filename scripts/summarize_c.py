@@ -51,7 +51,7 @@ def main():
     if lr_csv.exists():
         lr = pd.read_csv(lr_csv)[["lr", "epochs", "best_val_dice", "train_minutes"]].sort_values("lr", ascending=False)
         lr.to_csv(OUT / "table_lr.csv", index=False)
-        md += ["## Dò LR U-Net-R34 + BCE+Dice (val Dice, 40 epoch, seed 0)\n", to_md(lr.round(4)), ""]
+        md += ["## Dò LR U-Net-R34 + BCE+Dice (val Dice, 40 epoch, seed 0)\n", to_md(lr.round(4).assign(lr=lr["lr"].map(lambda v: f"{v:g}"))), ""]
 
     # --- E5: loss
     rows = []

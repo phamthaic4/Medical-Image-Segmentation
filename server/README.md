@@ -21,3 +21,7 @@ Xem `server/.env.example`. Tên file checkpoint mặc định tìm trong `MODEL_
 - `unet_best.pth`
 - `unet_r34_best.pth`
 - `segformer_best.pth`
+
+## Deploy lên Hugging Face Space
+
+`deploy/space/` chứa `Dockerfile` và thẻ README của Space. `python scripts/deploy_space.py --checkpoints server/checkpoints` tải checkpoint lên HF Hub và đẩy backend lên Space; chi tiết xem [`web/README.md`](../web/README.md#deploy-lên-internet-hugging-face-space--vercel).
