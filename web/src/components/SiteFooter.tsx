@@ -1,6 +1,6 @@
 export function SiteFooter() {
   return (
-    <footer className="border-t border-line bg-paper-2/60">
+    <footer className="border-t border-white/70 bg-white/50 backdrop-blur-md">
       <div className="mx-auto flex w-full max-w-[1320px] flex-col gap-3 px-5 py-6 text-[12.5px] text-muted sm:flex-row sm:items-center sm:justify-between sm:px-8">
         <p className="flex items-center gap-2 text-ink-2">
           <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" className="shrink-0 text-warn">

@@ -13,16 +13,14 @@ const NAV = [
 export function SiteHeader() {
   const path = usePathname();
   return (
-    <header className="sticky top-0 z-40 bg-paper/80 backdrop-blur-md">
+    <header className="sticky top-0 z-40 bg-white/60 backdrop-blur-xl">
       <div className="mx-auto flex h-16 w-full max-w-[1320px] items-center gap-6 px-5 sm:px-8">
         <Link href="/" className="group flex items-center gap-2.5" aria-label="PolypSeg — trang chủ">
           <Logo />
-          <span className="text-[19px] font-semibold tracking-[-0.02em]">
-            Polyp<span className="text-gradient">Seg</span>
-          </span>
+          <span className="text-[20px] font-semibold tracking-[-0.02em] text-accent-2">PolypSeg</span>
         </Link>
 
-        <nav className="ml-2 hidden items-center gap-1 md:flex" aria-label="Điều hướng chính">
+        <nav className="ml-auto hidden items-center gap-1 md:flex" aria-label="Điều hướng chính">
           {NAV.map((n) => {
             const active = n.href === "/" ? path === "/" : path.startsWith(n.href);
             return (
@@ -30,28 +28,31 @@ export function SiteHeader() {
                 key={n.href}
                 href={n.href}
                 aria-current={active ? "page" : undefined}
-                className={`relative rounded-full px-3.5 py-1.5 text-[14px] transition-colors ${
-                  active ? "bg-accent-soft font-semibold text-accent-2" : "text-ink-2 hover:bg-paper-2"
+                className={`rounded-full px-4 py-1.5 text-[15px] transition-colors ${
+                  active ? "font-medium text-accent-2" : "text-ink-2 hover:text-ink"
                 }`}
               >
                 {n.label}
+                <span
+                  className={`mx-auto mt-0.5 block h-[2px] rounded-full bg-accent-bright transition-all ${active ? "w-5" : "w-0"}`}
+                />
               </Link>
             );
           })}
         </nav>
 
-        <div className="ml-auto">
+        <div className="ml-auto md:ml-2">
           <ApiStatus />
         </div>
       </div>
-      <nav className="flex gap-1 overflow-x-auto border-t border-line/70 px-5 py-2 md:hidden" aria-label="Điều hướng">
+      <nav className="flex gap-1 overflow-x-auto border-t border-white/60 px-5 py-2 md:hidden" aria-label="Điều hướng">
         {NAV.map((n) => {
           const active = n.href === "/" ? path === "/" : path.startsWith(n.href);
           return (
             <Link
               key={n.href}
               href={n.href}
-              className={`whitespace-nowrap rounded-full px-3 py-1 text-[13px] ${active ? "bg-accent-soft font-semibold text-accent-2" : "text-ink-2"}`}
+              className={`whitespace-nowrap rounded-full px-3 py-1 text-[13px] ${active ? "bg-white/80 font-medium text-accent-2" : "text-ink-2"}`}
             >
               {n.label}
             </Link>

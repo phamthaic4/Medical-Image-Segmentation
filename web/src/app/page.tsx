@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Notice, Section, Segmented, Slider, Stat, Toggle } from "@/components/controls";
 import { ModelPicker } from "@/components/ModelPicker";
+import { PageHero, PillLink } from "@/components/PageHero";
 import { SegViewer, ViewerLegend, useMasks, type ViewMode } from "@/components/SegViewer";
 import { Dropzone, SampleGallery, SourceMeta } from "@/components/SourcePicker";
 import type { ModelId } from "@/lib/api";
@@ -31,22 +32,26 @@ export default function StudioPage() {
   const hasGT = Boolean(source?.gtUrl);
 
   return (
-    <div className="pt-8 sm:pt-12">
-      <header className="mb-8 grid gap-6 lg:grid-cols-[1fr_auto] lg:items-end">
-        <div className="max-w-3xl animate-fade-in">
-          <p className="eyebrow">Kvasir-SEG · Phân đoạn polyp đại tràng</p>
-          <h1 className="mt-3 font-display font-semibold tracking-[-0.02em] text-[38px] leading-[1.1] text-ink sm:text-[50px]">
-            Phân đoạn polyp nội soi,{" "}
-            <span className="text-gradient sm:block">đến từng điểm ảnh.</span>
-          </h1>
-          <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-ink-2">
-            Chọn một ảnh test mẫu hoặc tải ảnh của bạn, chọn mô hình và ngưỡng xác suất τ. Mô hình trả về mask nhị phân và bản
-            đồ xác suất ở đúng kích thước ảnh gốc.
-          </p>
+    <div>
+      <PageHero
+        note="U-Net, U-Net-R34 và SegFormer-B2 huấn luyện trên Kvasir-SEG. Kết quả đầy đủ E1–E7 và SAM zero-shot có ở trang Benchmark"
+        noteHref="/benchmark"
+        title={
+          <>
+            Phân đoạn polyp nội soi <br className="hidden sm:block" />
+            đến từng điểm ảnh
+          </>
+        }
+        lead="Chọn một ảnh test mẫu hoặc tải ảnh của bạn, chọn mô hình và ngưỡng xác suất τ. Mô hình trả về mask nhị phân và bản đồ xác suất ở đúng kích thước ảnh gốc."
+      >
+        <div className="flex flex-wrap justify-center gap-3">
+          <PillLink href="#studio" icon={<IconSpark />}>Thử ngay</PillLink>
+          <PillLink href="/so-sanh" icon={<IconCompare />}>So sánh mô hình</PillLink>
+          <PillLink href="/benchmark" icon={<IconChart />}>Benchmark</PillLink>
         </div>
-      </header>
+      </PageHero>
 
-      <div className="grid gap-6 lg:grid-cols-[360px_minmax(0,1fr)]">
+      <div id="studio" className="grid scroll-mt-24 gap-6 lg:grid-cols-[360px_minmax(0,1fr)]">
         {/* ── Bảng điều khiển ─────────────────────────────── */}
         <aside className="card order-2 h-fit overflow-hidden lg:sticky lg:top-24 lg:order-1">
           <Section title="01 · Ảnh đầu vào">
@@ -182,9 +187,38 @@ export default function StudioPage() {
 
 function Explainer({ n, text }: { n: string; text: string }) {
   return (
-    <div className="rounded-3xl bg-paper-2 px-5 py-4">
+    <div className="card px-5 py-4">
       <p className="text-[14.5px] font-semibold text-accent">{n}</p>
       <p className="mt-1 text-[12.5px] leading-relaxed text-muted">{text}</p>
     </div>
+  );
+}
+
+const ico = { width: 17, height: 17, viewBox: "0 0 20 20", fill: "none", stroke: "currentColor", strokeWidth: 1.6, "aria-hidden": true } as const;
+
+function IconSpark() {
+  return (
+    <svg {...ico}>
+      <circle cx="10" cy="10" r="7.25" />
+      <path d="M8.2 7.2v5.6l4.6-2.8-4.6-2.8Z" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function IconCompare() {
+  return (
+    <svg {...ico}>
+      <rect x="2.75" y="4" width="6" height="12" rx="1.6" />
+      <rect x="11.25" y="4" width="6" height="12" rx="1.6" />
+    </svg>
+  );
+}
+
+function IconChart() {
+  return (
+    <svg {...ico} strokeLinecap="round">
+      <path d="M3.5 16.5h13" />
+      <path d="M6 13.5V9M10 13.5V5.5M14 13.5v-3" strokeWidth="2.2" />
+    </svg>
   );
 }

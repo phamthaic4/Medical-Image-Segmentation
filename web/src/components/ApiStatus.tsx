@@ -28,7 +28,7 @@ export function ApiStatus() {
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
-        className="flex items-center gap-2 rounded-full border border-line bg-card px-3 py-1.5 text-[13px] text-ink-2 shadow-[var(--shadow-card)] transition hover:border-line-2"
+        className="flex items-center gap-2 rounded-full border border-line-2/80 bg-white/60 px-3.5 py-1.5 text-[13px] text-ink-2 backdrop-blur transition hover:bg-white"
       >
         <span className="relative flex h-2 w-2">
           {(conn === "checking" || conn === "waking") && (

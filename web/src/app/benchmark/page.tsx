@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageHero } from "@/components/PageHero";
 import Image from "next/image";
 import { DotWhisker } from "@/components/charts/DotWhisker";
 import { Forest } from "@/components/charts/Forest";
@@ -14,24 +15,23 @@ export default function BenchmarkPage() {
   const box = exp("E6_box"), noisy = exp("E6_box_noisy"), point = exp("E6_point");
 
   return (
-    <div className="pt-8 sm:pt-12">
-      <header className="grid gap-8 lg:grid-cols-[1.1fr_1fr] lg:items-end">
-        <div className="animate-fade-in">
-          <p className="eyebrow">Benchmark · 100 ảnh test Kvasir-SEG · 256×256 · τ = 0,5</p>
-          <h1 className="mt-3 font-display font-semibold tracking-[-0.02em] text-[36px] leading-[1.1] sm:text-[48px]">
-            Pretraining quan trọng hơn <span className="text-gradient">kiến trúc.</span>
-          </h1>
-          <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-ink-2">
+    <div>
+      <PageHero
+        note="Benchmark · 100 ảnh test Kvasir-SEG · 256×256 · τ = 0,5"
+        title="Pretraining quan trọng hơn kiến trúc"
+        lead={
+          <>
             Kết quả tính sẵn của toàn nhóm (E1–E7): mỗi cấu hình chọn learning rate trên validation, báo cáo trung bình ± độ lệch
             chuẩn qua 3 seed, tập test chỉ đánh giá một lần. Số liệu khớp <code className="num text-[13px]">results/results_final.csv</code>.
-          </p>
-        </div>
-        <div className="grid grid-cols-3 gap-3">
+          </>
+        }
+      >
+        <div className="mx-auto grid max-w-2xl grid-cols-3 gap-3 text-left">
           <Hero value={f(tv.test_dice_mean)} label="Dice cao nhất" sub="U-Net-R34 + Tversky" />
           <Hero value={signed(e3.test_dice_mean - e4.test_dice_mean)} label="Lợi ích pretrain" sub="SegFormer-B2 (E3 − E4)" />
           <Hero value={f(box.test_dice_mean)} label="SAM hộp GT" sub="cận trên, không huấn luyện" muted />
         </div>
-      </header>
+      </PageHero>
 
       {/* ── 2×2 ─────────────────────────────────────────── */}
       <Block

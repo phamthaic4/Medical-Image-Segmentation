@@ -1,5 +1,6 @@
 "use client";
 
+import { PageHero } from "@/components/PageHero";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Section, Segmented, Slider, Toggle } from "@/components/controls";
 import { ModelPicker } from "@/components/ModelPicker";
@@ -64,17 +65,12 @@ export default function ComparePage() {
   const tiles = (hasGT ? 1 : 0) + order.length;
 
   return (
-    <div className="pt-8 sm:pt-12">
-      <header className="mb-8 max-w-2xl animate-fade-in">
-        <p className="eyebrow">So sánh cạnh nhau</p>
-        <h1 className="mt-3 font-display font-semibold tracking-[-0.02em] text-[36px] leading-[1.1] sm:text-[46px]">
-          Cùng một ảnh, <span className="text-gradient">ba cách nhìn.</span>
-        </h1>
-        <p className="mt-4 text-[15px] leading-relaxed text-ink-2">
-          Chạy 2–3 mô hình trên cùng ảnh và cùng ngưỡng τ. Với ảnh test mẫu, mỗi mô hình được chấm Dice so với nhãn bác sĩ,
-          kèm độ đồng thuận giữa các mô hình với nhau.
-        </p>
-      </header>
+    <div>
+      <PageHero
+        note="So sánh cạnh nhau · cùng ảnh, cùng ngưỡng τ"
+        title="Cùng một ảnh, ba cách nhìn"
+        lead="Chạy 2–3 mô hình trên cùng ảnh và cùng ngưỡng τ. Với ảnh test mẫu, mỗi mô hình được chấm Dice so với nhãn bác sĩ, kèm độ đồng thuận giữa các mô hình với nhau."
+      />
 
       <div className="grid gap-6 lg:grid-cols-[320px_minmax(0,1fr)]">
         <aside className="card order-2 h-fit overflow-hidden lg:sticky lg:top-24 lg:order-1">

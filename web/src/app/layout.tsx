@@ -1,9 +1,18 @@
 import type { Metadata } from "next";
+import { Roboto } from "next/font/google";
+import { Backdrop } from "@/components/Backdrop";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { StoreProvider } from "@/lib/store";
 import "./globals.css";
 
+// Font tải lúc build rồi tự host cùng trang (không gọi Google khi người dùng mở web).
+const roboto = Roboto({
+  subsets: ["latin", "vietnamese"],
+  weight: ["300", "400", "500", "600", "700"],
+  variable: "--font-roboto",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: { default: "PolypSeg — Phân đoạn polyp nội soi", template: "%s · PolypSeg" },
@@ -13,11 +22,12 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="vi">
-      <body className="flex min-h-dvh flex-col">
+    <html lang="vi" className={roboto.variable}>
+      <body className="relative flex min-h-dvh flex-col">
+        <Backdrop />
         <StoreProvider>
           <SiteHeader />
-          <main className="mx-auto w-full max-w-[1320px] flex-1 px-5 pb-16 sm:px-8">{children}</main>
+          <main className="mx-auto w-full max-w-[1320px] flex-1 px-5 pb-20 sm:px-8">{children}</main>
           <SiteFooter />
         </StoreProvider>
       </body>
