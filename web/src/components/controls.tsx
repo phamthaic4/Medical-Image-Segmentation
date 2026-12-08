@@ -132,7 +132,7 @@ export function Toggle({
         } disabled:cursor-not-allowed`}
       >
         <span
-          className={`absolute top-[3px] h-4 w-4 rounded-full bg-white shadow transition-transform ${
+          className={`absolute left-0 top-[3px] h-4 w-4 rounded-full bg-white shadow transition-transform ${
             checked ? "translate-x-[19px]" : "translate-x-[3px]"
           }`}
         />
