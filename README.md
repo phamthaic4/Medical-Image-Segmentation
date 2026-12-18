@@ -1,7 +1,6 @@
 # Medical-Image-Segmentation
 
 Bài tập lớn Học sâu — Đề tài 2: phân đoạn ảnh y tế (Kvasir-SEG), so sánh CNN (U-Net) và Transformer (SegFormer), kèm SAM zero-shot.
-Kế hoạch chi tiết: [KeHoach_BTL_PhanDoanAnhYTe_Final.md](KeHoach_BTL_PhanDoanAnhYTe_Final.md).
 
 ## 1. Cài môi trường
 

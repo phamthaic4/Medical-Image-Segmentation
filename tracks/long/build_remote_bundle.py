@@ -145,7 +145,7 @@ def main():
         if cell["cell_type"] == "code":
             compile("".join(cell["source"]), f"cell-{index}", "exec")
     notebook_path.write_text(json.dumps(notebook, ensure_ascii=False, indent=1), encoding="utf-8")
-    paths = [ROOT / name for name in ("README.md", "requirements.txt", "KeHoach_BTL_PhanDoanAnhYTe_Final.md",
+    paths = [ROOT / name for name in ("README.md", "requirements.txt",
                                      "data/splits/splits.csv")]
     for folder in ("src", "scripts", "tests", "tracks"):
         paths += [p for p in (ROOT / folder).rglob("*") if p.is_file()
