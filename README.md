@@ -91,7 +91,7 @@ src/          dataset.py, transforms.py, models/, losses.py, metrics.py, train.p
 tests/        test nhanh
 results/      kết quả, hình (figures/)
 server/ web/  demo FastAPI + Next.js
-report/       báo cáo ACL
+report/       báo cáo cuối (baocao.pdf) và slide thuyết trình (slide.pdf)
 ```
 
 ## 6. Quy ước git
@@ -115,7 +115,7 @@ report/       báo cáo ACL
 - **Kết quả chính (3 seed, 100 ảnh test Kvasir-SEG, 256×256, ngưỡng 0,5):**
   - **E1 (U-Net scratch, `lr=3e-4`):** Test Dice **0.8624 ± 0.0209**, Test IoU **0.7844 ± 0.0268**.
   - **E2 (U-Net-R34 pretrained, `lr=1e-4`):** Test Dice **0.8978 ± 0.0147**, Test IoU **0.8376 ± 0.0197**.
-  - Chi tiết bảng tổng hợp: [`results/a_track/tables.md`](results/a_track/tables.md), [`results/a_track/worst10_cnn.csv`](results/a_track/worst10_cnn.csv), hình tại `results/figures/a_track/` và nháp báo cáo cuối tại [`report/thai/sections_3_1_4_5_1.md`](report/thai/sections_3_1_4_5_1.md).
+  - Chi tiết bảng tổng hợp: [`results/a_track/tables.md`](results/a_track/tables.md), [`results/a_track/worst10_cnn.csv`](results/a_track/worst10_cnn.csv), hình tại `results/figures/a_track/`; nội dung đã đưa vào báo cáo cuối [`report/baocao.pdf`](report/baocao.pdf).
 - **Chạy Backend FastAPI local (`server/`):**
   Đặt checkpoint (`unet_best.pth`, `unet_r34_best.pth`, `segformer_best.pth`) vào `server/checkpoints/` rồi chạy từ thư mục gốc repo:
   ```powershell
@@ -149,7 +149,7 @@ report/       báo cáo ACL
   - **E5:** Tversky Dice **0.9005 ± 0.0072**, Recall **0.9417** (cao nhất); Focal Precision **0.9392** (cao nhất); mốc BCE+Dice 0.8978 ± 0.0147; Dice 0.8874 ± 0.0125.
   - **E7 (1 seed):** none 0.8852 · basic 0.8841 · strong 0.8776 — chênh nhỏ hơn nhiễu giữa seed.
   - **E6:** hộp GT **0.9158** · hộp nhiễu 0.8733 ± 0.0143 · một điểm 0.5755.
-  - Bảng đầy đủ: [`results/c_track/tables.md`](results/c_track/tables.md); nháp báo cáo cuối: [`report/linh/sections_abs_1_3_3_3_4_5_3_6.md`](report/linh/sections_abs_1_3_3_3_4_5_3_6.md).
+  - Bảng đầy đủ: [`results/c_track/tables.md`](results/c_track/tables.md); nội dung đã đưa vào báo cáo cuối [`report/baocao.pdf`](report/baocao.pdf).
 - **Test:** `$env:PYTHONPATH="."; python -m pytest -q tests/test_losses.py tests/test_train.py tests/test_sam_eval.py`
 - **Demo web — `web/` (Next.js 16 + TypeScript + Tailwind):** 3 trang *Phân đoạn* (upload/ảnh mẫu, chọn mô hình, ngưỡng τ, overlay mask, heatmap, Dice so với GT), *So sánh mô hình* (2–3 mô hình cạnh nhau + độ đồng thuận) và *Benchmark* (kết quả E1–E7, SAM, kiểm định theo cặp — tĩnh, không cần backend). Gồm cả phần lõi của B và phần phụ của C (§8.4).
   ```powershell
@@ -202,7 +202,7 @@ Chi tiết và lịch sử quyết định: [PLAN_PROPOSAL.md](tracks/long/PLAN_
 | E3 pretrained | Xong train 9 run; chọn LR 0.0003, lịch 40. Test GPU đủ 3 seed đã hoàn tất, Dice 0.892346 ± 0.015059; artifact CPU đã khôi phục và xác minh sau khi runtime cũ kết thúc | 30/11 |
 | E4 scratch | Hoàn tất 3 LR và 3 seed; chọn LR 0.0001, budget 100. Test GPU đủ 3 seed đã hoàn tất, Dice 0.794711 ± 0.015694; artifact CPU đã khôi phục và xác minh | 01/12 |
 | `evaluate.py`, `visualize.py` | Đã có code, test và kết quả thật cho cả 3 seed E4: CSV từng ảnh, curve, overlay và TP/FP/FN trên validation | 24/11 |
-| Khung ACL, nội dung báo cáo và slide của B | Đã có nháp Markdown §2/§3.2/§4.3 và phân tích E3/E4; chưa ghép template ACL hoặc làm slide | Theo lịch nhóm |
+| Khung ACL, nội dung báo cáo của B | Đã ghép vào báo cáo cuối `report/baocao.pdf` | Xong |
 | Frontend Next.js lõi | Đã có trong `web/` (Linh làm cùng phần so sánh/Benchmark của C, 07/12) | 30/11 |
 | Test và tổng hợp | E3/E4 đủ 3 seed, 600 ảnh test; đã rà soát 25 ảnh worst-10 duy nhất, phân loại lỗi và tạo 8 Grad-CAM. Bảng 2×2 toàn nhóm còn chờ; ISIC tùy chọn | 02/12 |
 
@@ -229,7 +229,6 @@ Xem [bảng validation E4](results/long/e4_20261123/validation.csv),
 
 Kết quả test và ghi chú CPU/GPU: [E3/E4 test ngày 23/11](results/long/test_20261123/README.md).
 
-Đầu ra viết và phân tích B ngày 23/11: [nháp §2, §3.2, §4.3](report/long/sections_2_3_2_4_3.md),
-[phân tích lỗi E3/E4](report/long/error_analysis.md), [Grad-CAM và giới hạn](report/long/gradcam.md).
+Đầu ra viết và phân tích B ngày 23/11 (nháp §2, §3.2, §4.3, phân tích lỗi E3/E4, Grad-CAM) đã được gộp vào báo cáo cuối [`report/baocao.pdf`](report/baocao.pdf).
 Grad-CAM dùng gradient thật, GT ROI và checkpoint seed 0; không train lại. Các hình và CSV ở
 `results/long/analysis_20261123/` và `results/long/gradcam_20261123/`.

@@ -6,6 +6,9 @@ SAM không được fine-tune. Ta đưa cho SAM một "gợi ý" (prompt) lấy 
     point      : 1 điểm dương nằm sâu nhất bên trong mỗi vùng polyp
 → Vì prompt lấy từ ground truth, kết quả là CẬN TRÊN LẠC QUAN của SAM, không so sánh ngang hàng
   được với U-Net/SegFormer (hai mô hình kia không được "nhìn" mask thật). Phải ghi rõ trong báo cáo.
+    box_pred   : hộp bao quanh MASK DỰ ĐOÁN của một mô hình đã train (--pred-run, mỗi seed 1 checkpoint)
+                 → pipeline tự động hoàn toàn (không dùng GT): so sánh công bằng với mô hình đó.
+                 Mô hình không thấy polyp → không có hộp → SAM trả mask rỗng.
 
 Quy ước (chọn 1 cách, dùng thống nhất):
 - Polyp nhiều vùng rời nhau → mỗi thành phần liên thông 1 prompt, mask cuối = HỢP các mask SAM trả về.
@@ -19,6 +22,8 @@ Quy ước (chọn 1 cách, dùng thống nhất):
 Cách chạy (từ thư mục gốc repo, lần đầu cần mạng để tải facebook/sam-vit-base ~375 MB):
     python src/sam_eval.py --prompt box --limit 5                       # thử nhanh 5 ảnh, không ghi results.csv
     python src/sam_eval.py --prompt all --seeds 0 1 2 --save-vis 6      # E6 đầy đủ: box, box_noisy × 3 seed, point
+    python src/sam_eval.py --prompt box_pred --pred-run E5_segformer_b2_bcedice --seeds 0 1 2
+                                         # hộp từ dự đoán SegFormer-B2 (runs/{pred-run}_s{seed}/best.pth)
 Kết quả:
     results/sam/per_image_{run}.csv   từng ảnh (Dice, IoU, P, R, diện tích polyp, nhóm kích thước)
     results/sam/summary_E6.csv        mỗi biến thể 1 dòng, có Dice theo nhóm polyp nhỏ/vừa/lớn
@@ -39,7 +44,8 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-PROMPTS = ("box", "box_noisy", "point")
+PROMPTS = ("box", "box_noisy", "point")  # prompt lấy từ GT ('all' = cả 3)
+PRED_PROMPT = "box_pred"                  # prompt lấy từ dự đoán của mô hình đã train
 MIN_AREA_FRAC = 0.001  # vùng < 0.1% diện tích ảnh bị bỏ qua khi tạo prompt
 EVAL_SIZE = 256
 SIZE_BINS = ((0.05, "small"), (0.20, "medium"), (1.01, "large"))  # §5.3: nhỏ < 5%, vừa 5–20%, lớn > 20%
@@ -92,7 +98,9 @@ def make_prompts(mask: np.ndarray, kind: str, rng=None):
     """Trả list prompt cho 1 ảnh: mỗi phần tử là 1 hộp [x0,y0,x1,y1] hoặc 1 điểm [x,y]."""
     comps = components(mask)
     h, w = mask.shape
-    if kind == "box":
+    if kind in ("box", PRED_PROMPT):  # box_pred: `mask` là mask dự đoán, không phải GT
+        if not mask.any():
+            return []
         return [mask_to_box(c) for c in comps]
     if kind == "box_noisy":
         return [jitter_box(mask_to_box(c), h, w, rng) for c in comps]
@@ -154,6 +162,42 @@ class SamPredictor:
         return out_mask
 
 
+# ----------------------------------------------------------------------------- mask dự đoán của mô hình đã train
+def predict_source_masks(run_name: str, root: Path, ids, device=None) -> dict:
+    """Chạy checkpoint runs/{run_name}/best.pth trên các ảnh `ids`; trả {id: mask bool ở độ phân giải GỐC}.
+    Tiền xử lý giống lúc đánh giá (get_eval_tf); logits được nội suy bilinear về kích thước gốc rồi ngưỡng 0
+    (= xác suất 0,5, ngưỡng mặc định của evaluate.py)."""
+    import torch
+    import torch.nn.functional as F
+    from src.models import build_model
+    from src.transforms import get_eval_tf
+
+    ck = ROOT / "runs" / run_name / "best.pth"
+    payload = torch.load(ck, map_location="cpu", weights_only=True)  # checkpoint của chính dự án
+    cfg = payload["config"]
+    model_cfg = dict(cfg["model"])
+    if model_cfg["name"] == "segformer_b2_pre":  # checkpoint đã có đủ trọng số, không tải lại từ mạng
+        model_cfg = {"name": "segformer_b2_scratch"}
+    model = build_model(**model_cfg)
+    model.load_state_dict(payload["model"], strict=True)
+    device = device or ("cuda" if torch.cuda.is_available() else "cpu")
+    model.to(device).eval()
+    tf = get_eval_tf(cfg["data"]["img_size"])
+    out = {}
+    with torch.inference_mode():
+        for id_ in ids:
+            img = np.array(Image.open(root / "images" / f"{id_}.jpg").convert("RGB"))
+            x = tf(image=img)["image"].unsqueeze(0).to(device)
+            logits = model(x).float()
+            logits = F.interpolate(logits, size=img.shape[:2], mode="bilinear", align_corners=False)
+            out[id_] = (logits[0, 0] > 0).cpu().numpy()
+    del model
+    if device == "cuda":
+        torch.cuda.empty_cache()
+    print(f"Đã dự đoán {len(out)} ảnh bằng {run_name} (dùng làm prompt cho SAM)")
+    return out
+
+
 # ----------------------------------------------------------------------------- chạy đánh giá
 def load_pair(root: Path, id_: str):
     img = np.array(Image.open(root / "images" / f"{id_}.jpg").convert("RGB"))
@@ -161,12 +205,17 @@ def load_pair(root: Path, id_: str):
     return img, mask
 
 
-def make_variants(prompts, seeds):
-    """Mỗi biến thể = (tên run, loại prompt, seed). box_noisy được lặp cho từng seed (nhiễu khác nhau)."""
+def make_variants(prompts, seeds, pred_run=None):
+    """Mỗi biến thể = (tên run, loại prompt, seed). box_noisy được lặp cho từng seed (nhiễu khác nhau);
+    box_pred lặp cho từng seed của mô hình nguồn (mỗi seed 1 checkpoint)."""
     out = []
     for kind in prompts:
         if kind == "box_noisy":
             out += [(f"E6_sam_vitb_box_noisy_s{s}", kind, s) for s in seeds]
+        elif kind == PRED_PROMPT:
+            if not pred_run:
+                raise ValueError("prompt box_pred cần --pred-run (tên run của mô hình nguồn, không có _s{seed})")
+            out += [(f"E6_sam_vitb_boxpred_{pred_run}_s{s}", kind, s) for s in seeds]
         else:
             out.append((f"E6_sam_vitb_{kind}", kind, 0))
     return out
@@ -194,7 +243,7 @@ def upsert_csv(path: Path, rows: list, key="run"):
 
 def run(prompts=("box",), root="data/raw/Kvasir-SEG", splits="data/splits/splits.csv", split="test",
         limit=None, seeds=(0,), model_name="facebook/sam-vit-base", out_dir="results/sam",
-        results_csv="results/results.csv", predictor=None, save_vis=0):
+        results_csv="results/results.csv", predictor=None, save_vis=0, pred_run=None):
     """Chạy SAM cho mọi biến thể prompt trên tập `split`. Trả dict {tên run: (summary, df từng ảnh)}."""
     prompts = [prompts] if isinstance(prompts, str) else list(prompts)
     root, out = Path(root), Path(out_dir)
@@ -202,7 +251,10 @@ def run(prompts=("box",), root="data/raw/Kvasir-SEG", splits="data/splits/splits
     if limit:
         ids = ids[:limit]
     predictor = predictor or SamPredictor(model_name)
-    variants = make_variants(prompts, seeds)
+    variants = make_variants(prompts, seeds, pred_run)
+    # mask dự đoán của mô hình nguồn (chỉ cho box_pred), tính trước rồi giải phóng mô hình đó khỏi GPU
+    src_masks = {s: predict_source_masks(f"{pred_run}_s{s}", root, ids) for s in seeds} \
+        if PRED_PROMPT in prompts else {}
     rngs = {s: np.random.default_rng(s) for s in seeds}  # mỗi seed 1 dòng ngẫu nhiên riêng → lặp lại được
     rows = {v[0]: [] for v in variants}
     t_dec = {v[0]: 0.0 for v in variants}
@@ -216,14 +268,16 @@ def run(prompts=("box",), root="data/raw/Kvasir-SEG", splits="data/splits/splits
         t_emb += time.perf_counter() - t
         msg = []
         for name, kind, seed in variants:
-            prs = make_prompts(gt, kind, rngs[seed] if kind == "box_noisy" else None)
+            src_mask = src_masks[seed][id_] if kind == PRED_PROMPT else None
+            prs = make_prompts(src_mask if src_mask is not None else gt, kind, rngs[seed] if kind == "box_noisy" else None)
             t = time.perf_counter()
             pred = predictor.predict(img, prs, kind, emb=emb)
             t_dec[name] += time.perf_counter() - t
             pred_small = to_eval_size(pred)
             m = binary_metrics(pred_small, gt_small)
+            extra = {} if src_mask is None else {f"src_{k}": v for k, v in binary_metrics(to_eval_size(src_mask), gt_small).items()}
             rows[name].append({"id": id_, "n_prompts": len(prs), "gt_area_frac": area,
-                               "size_group": size_group(area), **m})
+                               "size_group": size_group(area), **m, **extra})
             if save_vis:
                 vis.setdefault(id_, {"img": cv2.resize(img, (EVAL_SIZE, EVAL_SIZE)), "gt": gt_small,
                                      "hw": gt.shape})[name] = (pred_small, prs, kind)
@@ -257,7 +311,9 @@ def run(prompts=("box",), root="data/raw/Kvasir-SEG", splits="data/splits/splits
         rc.parent.mkdir(parents=True, exist_ok=True)
         upsert_csv(rc, [{c: r.get(c, "") for c in RESULT_COLUMNS} for r in rows_main])  # chạy lại thì thay dòng cũ
     if save_vis:
-        save_overlays(vis, results, out / "figures", n_worst=save_vis, tag=tag)
+        # hình của box_pred đặt tên riêng để không ghi đè hình overlay của các prompt từ GT
+        fig_tag = tag + ("_boxpred" if PRED_PROMPT in prompts else "")
+        save_overlays(vis, results, out / "figures", n_worst=save_vis, tag=fig_tag)
     return results
 
 
@@ -317,8 +373,10 @@ def save_overlays(vis: dict, results: dict, out_dir: Path, n_worst=6, n_best=2, 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description="E6: SAM zero-shot trên Kvasir-SEG.")
-    ap.add_argument("--prompt", nargs="+", default=["box"], choices=PROMPTS + ("all",),
-                    help="một hoặc nhiều loại prompt; 'all' = cả 3")
+    ap.add_argument("--prompt", nargs="+", default=["box"], choices=PROMPTS + (PRED_PROMPT, "all"),
+                    help="một hoặc nhiều loại prompt; 'all' = cả 3 prompt từ GT")
+    ap.add_argument("--pred-run", default=None,
+                    help="với box_pred: tên run mô hình nguồn, checkpoint runs/{pred-run}_s{seed}/best.pth")
     ap.add_argument("--root", default="data/raw/Kvasir-SEG")
     ap.add_argument("--splits", default="data/splits/splits.csv")
     ap.add_argument("--split", default="test", choices=["train", "val", "test"])
@@ -328,9 +386,9 @@ def main(argv=None):
     ap.add_argument("--out-dir", default="results/sam")
     ap.add_argument("--save-vis", type=int, default=0, metavar="N", help="lưu lưới overlay cho N ca tệ nhất")
     args = ap.parse_args(argv)
-    prompts = list(PROMPTS) if "all" in args.prompt else args.prompt
+    prompts = list(PROMPTS) + [p for p in args.prompt if p == PRED_PROMPT] if "all" in args.prompt else args.prompt
     return run(prompts, args.root, args.splits, args.split, args.limit, args.seeds, args.model,
-               args.out_dir, save_vis=args.save_vis)
+               args.out_dir, save_vis=args.save_vis, pred_run=args.pred_run)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,7 @@
+# E5 mở rộng (C phụ trách): U-Net tự cài train từ đầu (M1), chỉ đổi HÀM LOSS so với mốc E1 (bce_dice).
+# Kế thừa e1_unet.yaml: aug basic, 100 epoch, batch 16, patience 15. LR 3e-4 = LR của E1 (A đã dò),
+# scripts/run_c_queue.py tự truyền: --set optim.lr=3e-4
+# Chạy: python scripts/run_c_queue.py --stages e5scratch
+base: e1_unet.yaml
+exp: E5_unet_scratch_focal
+loss: focal

@@ -1,0 +1,19 @@
+{
+  "test_images": 100,
+  "models": [
+    "U-Net",
+    "U-Net-ResNet34",
+    "SegFormer-B2 (pretrain)",
+    "SegFormer-B2 (từ đầu)"
+  ],
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "good_threshold": 0.8,
+  "fail_threshold": 0.1,
+  "images_fail_all_models": 7,
+  "images_fail_any_model": 39,
+  "images_fail_none": 61
+}

@@ -11,6 +11,8 @@ Cách dùng (từ gốc repo):
     python scripts/run_c_queue.py                         # chưa có LR: tự dò {3e-4, 1e-4, 3e-5} (40 epoch, val) rồi chạy
     python scripts/run_c_queue.py --stages e5 --seeds 0   # chỉ E5, 1 seed (cắt giảm theo §13)
     python scripts/run_c_queue.py --dry-run               # chỉ in ra các lệnh sẽ chạy
+    python scripts/run_c_queue.py --stages e5seg          # E5 trên SegFormer-B2 pretrained: 4 loss × 3 seed, LR 3e-4 của E3
+    python scripts/run_c_queue.py --stages e5scratch      # E5 trên U-Net tự cài (M1): 3 loss × 3 seed, LR 3e-4 của E1
 """
 import argparse
 import subprocess
@@ -28,6 +30,9 @@ RESULTS = ROOT / "results/results.csv"
 EVAL_DIR = ROOT / "results/c_track/test"
 E5 = ("dice", "focal", "tversky")
 E7 = ("none", "strong")
+E5_SEG = ("bcedice", "dice", "focal", "tversky")  # chạy lại cả BCE+Dice: cùng pipeline src/train.py
+SEG_LR = 3e-4  # LR B đã chọn cho E3 (tracks/long/PLAN_PROPOSAL.md), không dùng LR của U-Net
+SCRATCH_LR = 3e-4  # LR A đã chọn cho E1 (U-Net tự cài); mốc BCE+Dice là E1 nên không chạy lại
 
 
 def done_runs(csv: Path):
@@ -85,23 +90,28 @@ def pick_lr(args):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--lr", type=float, help="LR tốt nhất của E2 (từ A). Bỏ trống → tự dò LR trên val")
-    ap.add_argument("--stages", nargs="+", default=["e5", "e7"], choices=["e5", "e7"])
+    ap.add_argument("--stages", nargs="+", default=["e5", "e7"], choices=["e5", "e7", "e5seg", "e5scratch"])
     ap.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 2], help="seed cho E5 (E7 luôn seed 0)")
     ap.add_argument("--no-wandb", action="store_true")
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args(argv)
 
-    lr = pick_lr(args)
-    print(f"\n=== LR dùng cho E5/E7: {lr} ===")
+    lr = pick_lr(args) if {"e5", "e7"} & set(args.stages) else None
+    if lr:
+        print(f"\n=== LR dùng cho E5/E7: {lr} ===")
     jobs = []
     if "e5" in args.stages:  # xếp theo seed trước: hết seed 0 của cả 3 loss là đã có bảng sơ bộ
-        jobs += [(f"configs/e5_unet_r34_{l}.yaml", f"E5_unet_r34_{l}", s) for s in args.seeds for l in E5]
+        jobs += [(f"configs/e5_unet_r34_{l}.yaml", f"E5_unet_r34_{l}", s, lr) for s in args.seeds for l in E5]
     if "e7" in args.stages:
-        jobs += [(f"configs/e7_unet_r34_aug_{a}.yaml", f"E7_unet_r34_bcedice_aug{a}", 0) for a in E7]
+        jobs += [(f"configs/e7_unet_r34_aug_{a}.yaml", f"E7_unet_r34_bcedice_aug{a}", 0, lr) for a in E7]
+    if "e5seg" in args.stages:
+        jobs += [(f"configs/e5_segformer_b2_{l}.yaml", f"E5_segformer_b2_{l}", s, SEG_LR) for s in args.seeds for l in E5_SEG]
+    if "e5scratch" in args.stages:
+        jobs += [(f"configs/e5_unet_scratch_{l}.yaml", f"E5_unet_scratch_{l}", s, SCRATCH_LR) for s in args.seeds for l in E5]
     failed = []
-    for cfg, exp, seed in jobs:
+    for cfg, exp, seed, job_lr in jobs:
         run_name = f"{exp}_s{seed}"
-        if train(cfg, run_name, [f"seed={seed}", f"optim.lr={lr}"], args):
+        if train(cfg, run_name, [f"seed={seed}", f"optim.lr={job_lr}"], args):
             eval_per_image(run_name, args)
         else:
             failed.append(run_name)

@@ -1,0 +1,21 @@
+﻿model,error_type,mean_count_per_100,std_over_seeds,min,max
+U-Net,Đạt,79.33333333333333,3.055050463303893,76,82
+U-Net,Thiếu vùng (FN trội),8.666666666666666,2.3094010767585034,6,10
+U-Net,Thừa vùng (FP trội),11.333333333333334,2.8867513459481287,8,13
+U-Net,Lẫn lộn,0.6666666666666666,0.5773502691896258,0,1
+U-Net,Hỏng (bỏ sót / sai vị trí),0.0,0.0,0,0
+U-Net-ResNet34,Đạt,88.66666666666667,2.3094010767585034,86,90
+U-Net-ResNet34,Thiếu vùng (FN trội),2.6666666666666665,2.081665999466133,1,5
+U-Net-ResNet34,Thừa vùng (FP trội),7.0,1.0,6,8
+U-Net-ResNet34,Lẫn lộn,1.0,0.0,1,1
+U-Net-ResNet34,Hỏng (bỏ sót / sai vị trí),0.6666666666666666,0.5773502691896258,0,1
+SegFormer-B2 (pretrain),Đạt,87.66666666666667,4.041451884327381,84,92
+SegFormer-B2 (pretrain),Thiếu vùng (FN trội),5.333333333333333,2.8867513459481287,2,7
+SegFormer-B2 (pretrain),Thừa vùng (FP trội),6.0,1.7320508075688772,5,8
+SegFormer-B2 (pretrain),Lẫn lộn,0.0,0.0,0,0
+SegFormer-B2 (pretrain),Hỏng (bỏ sót / sai vị trí),1.0,0.0,1,1
+SegFormer-B2 (từ đầu),Đạt,68.33333333333333,3.511884584284246,65,72
+SegFormer-B2 (từ đầu),Thiếu vùng (FN trội),13.333333333333334,1.5275252316519468,12,15
+SegFormer-B2 (từ đầu),Thừa vùng (FP trội),13.333333333333334,3.214550253664318,11,17
+SegFormer-B2 (từ đầu),Lẫn lộn,2.0,0.0,2,2
+SegFormer-B2 (từ đầu),Hỏng (bỏ sót / sai vị trí),3.0,0.0,3,3

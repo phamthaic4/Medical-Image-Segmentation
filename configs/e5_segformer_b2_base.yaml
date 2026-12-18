@@ -1,0 +1,13 @@
+# E5 mở rộng (C phụ trách): so sánh hàm loss trên SegFormer-B2 pretrained (M3).
+# Giữ đúng giao thức E3 của B (tracks/long/configs/e3_segformer_pre.yaml): LR 3e-4, 40 epoch,
+# batch 4, warmup 3 epoch, patience 15, aug basic. Chỉ đổi HÀM LOSS.
+# Chạy lại cả mốc BCE+Dice bằng src/train.py để 4 loss cùng một pipeline (đối chiếu với E3 = 0.8924).
+# Chạy: python scripts/run_c_queue.py --stages e5seg
+base: base.yaml
+model:
+  name: segformer_b2_pre
+  checkpoint: nvidia/mit-b2
+optim: {name: adamw, lr: 3.0e-4, weight_decay: 1.0e-4}
+train:
+  epochs: 40
+  batch_size: 4
