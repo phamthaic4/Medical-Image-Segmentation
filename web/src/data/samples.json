@@ -1,0 +1,82 @@
+[
+  {
+    "id": "cju34uhepd3dd0799hs8782ad",
+    "image": "/samples/cju34uhepd3dd0799hs8782ad.jpg",
+    "mask": "/samples/cju34uhepd3dd0799hs8782ad_mask.png",
+    "width": 626,
+    "height": 546,
+    "size_group": "small",
+    "area_pct": 2.47,
+    "e2_dice": 0.6544
+  },
+  {
+    "id": "cju0s690hkp960855tjuaqvv0",
+    "image": "/samples/cju0s690hkp960855tjuaqvv0.jpg",
+    "mask": "/samples/cju0s690hkp960855tjuaqvv0_mask.png",
+    "width": 621,
+    "height": 530,
+    "size_group": "small",
+    "area_pct": 3.67,
+    "e2_dice": 0.9309
+  },
+  {
+    "id": "cju7ey10f2rvf0871bwbi9x82",
+    "image": "/samples/cju7ey10f2rvf0871bwbi9x82.jpg",
+    "mask": "/samples/cju7ey10f2rvf0871bwbi9x82_mask.png",
+    "width": 622,
+    "height": 530,
+    "size_group": "medium",
+    "area_pct": 5.91,
+    "e2_dice": 0.7549
+  },
+  {
+    "id": "cju772304yw5t0818vbw8kkjf",
+    "image": "/samples/cju772304yw5t0818vbw8kkjf.jpg",
+    "mask": "/samples/cju772304yw5t0818vbw8kkjf_mask.png",
+    "width": 622,
+    "height": 546,
+    "size_group": "medium",
+    "area_pct": 5.88,
+    "e2_dice": 0.9521
+  },
+  {
+    "id": "cju34ouumcznz07996gg1xq7v",
+    "image": "/samples/cju34ouumcznz07996gg1xq7v.jpg",
+    "mask": "/samples/cju34ouumcznz07996gg1xq7v_mask.png",
+    "width": 626,
+    "height": 547,
+    "size_group": "medium",
+    "area_pct": 17.58,
+    "e2_dice": 0.9548
+  },
+  {
+    "id": "cju84dsvaklpx098750hp83x4",
+    "image": "/samples/cju84dsvaklpx098750hp83x4.jpg",
+    "mask": "/samples/cju84dsvaklpx098750hp83x4_mask.png",
+    "width": 570,
+    "height": 530,
+    "size_group": "large",
+    "area_pct": 38.17,
+    "e2_dice": 0.7838
+  },
+  {
+    "id": "cju2z6ez69g4u0801qwt088lw",
+    "image": "/samples/cju2z6ez69g4u0801qwt088lw.jpg",
+    "mask": "/samples/cju2z6ez69g4u0801qwt088lw_mask.png",
+    "width": 626,
+    "height": 538,
+    "size_group": "large",
+    "area_pct": 30.62,
+    "e2_dice": 0.934
+  },
+  {
+    "id": "cju85qefyln6v0850szeb9byi",
+    "image": "/samples/cju85qefyln6v0850szeb9byi.jpg",
+    "mask": "/samples/cju85qefyln6v0850szeb9byi_mask.png",
+    "width": 570,
+    "height": 529,
+    "size_group": "large",
+    "area_pct": 38.32,
+    "e2_dice": 0.9564
+  }
+]

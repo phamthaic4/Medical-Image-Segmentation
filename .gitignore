@@ -9,7 +9,6 @@ runs/
 
 # Jupyter Notebook
 .ipynb_checkpoints/
-*.ipynb
 
 # Python
 __pycache__/
@@ -21,6 +20,7 @@ env/
 venv/
 ENV/
 .venv
+medical_venv/
 
 # IDE
 .vscode/
@@ -40,3 +40,11 @@ wandb/
 # Results (optional - comment out nếu muốn push kết quả)
 # results/*.csv
 # results/figures/
+
+# Local Kaggle upload/download bundles
+kaggle_code_bundle.zip
+a_track_results.zip
+a_track_checkpoints.zip
+
+# Thư mục gom file để build Docker Space (scripts/deploy_space.py --stage-only)
+/build/

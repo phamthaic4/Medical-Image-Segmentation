@@ -1,0 +1,15 @@
+torch
+torchvision
+numpy
+pandas
+pillow
+opencv-python-headless
+matplotlib
+albumentations>=2.0
+segmentation-models-pytorch
+pyyaml
+ipykernel
+nbconvert
+
+wandb
+transformers  # SAM (E6) và SegFormer

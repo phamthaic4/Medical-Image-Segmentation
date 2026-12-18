@@ -1,0 +1,10 @@
+# Dò LR cho U-Net-R34 + BCE+Dice (giao thức §4.3): 40 epoch, seed 0, chọn theo VAL Dice, KHÔNG nhìn test.
+# LR thử cho mô hình pretrained: {3e-4, 1e-4, 3e-5}. Kết quả ghi riêng vào results/lr_search_unet_r34.csv.
+# Đây là việc của A (E2). C chạy bản này chỉ khi chưa nhận được LR từ A để E5/E7 không bị chặn.
+base: base.yaml
+exp: LR_E2_unet_r34_bcedice
+train:
+  epochs: 40
+  eval_test: false
+log:
+  results_csv: results/lr_search_unet_r34.csv

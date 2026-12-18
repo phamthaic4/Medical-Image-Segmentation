@@ -1,0 +1,119 @@
+{
+  "split": "test",
+  "threshold": 0.5,
+  "img_size": 256,
+  "count_per_seed": 100,
+  "archive_sha256": "d211f555b7cdf22d94a7607bfb50813bf308c81ac4388cc3ec1d7d1c3a312719",
+  "source": "Google Colab / CPU artifact recovery",
+  "checkpoints": [
+    {
+      "experiment": "E3",
+      "seed": 0,
+      "best_epoch": 24,
+      "checkpoint_sha256": "ea937aa584b1af6b92b68c504c0cb40fc592d4cfa1f7939da0a1926accf087e1",
+      "source_checkpoint": "runs\\long\\E3_segformer_pre_bcedice_lr0.0003_s0_ep40\\best.pth",
+      "device": "cpu",
+      "amp": false
+    },
+    {
+      "experiment": "E3",
+      "seed": 1,
+      "best_epoch": 5,
+      "checkpoint_sha256": "2785754eda12569ff2debe557c742256a2fb54703a143a9b0f60607d14aded3b",
+      "source_checkpoint": "runs\\long\\E3_segformer_pre_bcedice_lr0.0003_s1_ep40\\best.pth",
+      "device": "cpu",
+      "amp": false
+    },
+    {
+      "experiment": "E3",
+      "seed": 2,
+      "best_epoch": 11,
+      "checkpoint_sha256": "d3cfddb3377b11cca6fb6b15310b05c934bef37bfcc1a3a21a1642ffa7d28d6d",
+      "source_checkpoint": "runs\\long\\E3_segformer_pre_bcedice_lr0.0003_s2_ep40\\best.pth",
+      "device": "cpu",
+      "amp": false
+    },
+    {
+      "experiment": "E4",
+      "seed": 0,
+      "best_epoch": 78,
+      "checkpoint_sha256": "cdae6483f4941572e274a8ce9baffece75a4a0d07da78b79505bff4cbe94a060",
+      "source_checkpoint": "runs\\long\\colab_e4_20261123\\E4_segformer_scratch_bcedice_lr0.0001_s0_ep100\\best.pth",
+      "device": "cpu",
+      "amp": false
+    },
+    {
+      "experiment": "E4",
+      "seed": 1,
+      "best_epoch": 65,
+      "checkpoint_sha256": "ac7744f0978157fbddbfacd430979ecbffe843e073f2d276060de38cd0a285a1",
+      "source_checkpoint": "runs\\long\\colab_e4_20261123\\E4_segformer_scratch_bcedice_lr0.0001_s1_ep100\\best.pth",
+      "device": "cpu",
+      "amp": false
+    },
+    {
+      "experiment": "E4",
+      "seed": 2,
+      "best_epoch": 59,
+      "checkpoint_sha256": "eabb99cb60f9e06541c58143af5b39d498a61252d5420107850a0ad4223adca0",
+      "source_checkpoint": "runs\\long\\colab_e4_20261123\\E4_segformer_scratch_bcedice_lr0.0001_s2_ep100\\best.pth",
+      "device": "cpu",
+      "amp": false
+    }
+  ],
+  "aggregate": {
+    "E3": {
+      "test_dice": {
+        "mean": 0.8923511079264184,
+        "sample_std": 0.015054256822620076
+      },
+      "test_iou": {
+        "mean": 0.8276089679573972,
+        "sample_std": 0.021044468615113783
+      },
+      "precision": {
+        "mean": 0.9002882413566112,
+        "sample_std": 0.003929326205573741
+      },
+      "recall": {
+        "mean": 0.9174804626901945,
+        "sample_std": 0.0297070201228307
+      }
+    },
+    "E4": {
+      "test_dice": {
+        "mean": 0.7947137988645894,
+        "sample_std": 0.015704026679599803
+      },
+      "test_iou": {
+        "mean": 0.7018283310893457,
+        "sample_std": 0.02009802637757084
+      },
+      "precision": {
+        "mean": 0.8187968931770108,
+        "sample_std": 0.013237677853882435
+      },
+      "recall": {
+        "mean": 0.8347479378897696,
+        "sample_std": 0.010954608157062971
+      }
+    }
+  },
+  "note": "Inference-only exports preserve original model state/config/epoch; no retraining or test tuning",
+  "recovery_replay": true,
+  "original_gpu_aggregate": "../test_gpu_logged_20261123.json",
+  "cpu_minus_gpu_mean": {
+    "E3": {
+      "test_dice": 5.158334970389866e-06,
+      "test_iou": 9.059651444265349e-06,
+      "precision": 5.9873734911120025e-06,
+      "recall": 1.6005833943788517e-06
+    },
+    "E4": {
+      "test_dice": 2.8821585389415816e-06,
+      "test_iou": 3.6972402207569033e-06,
+      "precision": 5.93991368080804e-06,
+      "recall": 2.101982633284649e-06
+    }
+  }
+}

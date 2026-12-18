@@ -1,0 +1,12 @@
+# Dò LR cho E1 (U-Net tự cài, train từ đầu, giao thức §4.3):
+# 40 epoch, seed 0, chọn theo VAL Dice, KHÔNG nhìn test.
+# LR thử cho mô hình train từ đầu: {1e-3, 3e-4, 1e-4}.
+base: base.yaml
+exp: LR_E1_unet_scratch_bcedice
+model:
+  name: unet
+train:
+  epochs: 40
+  eval_test: false
+log:
+  results_csv: results/lr_search_unet.csv

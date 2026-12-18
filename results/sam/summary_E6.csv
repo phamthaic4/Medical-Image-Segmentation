@@ -1,0 +1,12 @@
+run,prompt,seed,n,dice,dice_std,iou,precision,recall,ms_per_image,dice_small,n_small,dice_medium,n_medium,dice_large,n_large
+E6_sam_vitb_box,box,0,100,0.9158,0.1074,0.8564,0.9668,0.8756,331.3349,0.9362,18,0.9231,57,0.8844,25
+E6_sam_vitb_box_noisy_s0,box_noisy,0,100,0.8749,0.1601,0.8028,0.9512,0.8264,303.8243,0.9313,18,0.9017,57,0.7732,25
+E6_sam_vitb_box_noisy_s1,box_noisy,1,100,0.8867,0.1225,0.8128,0.9607,0.8351,301.494,0.9336,18,0.9021,57,0.8179,25
+E6_sam_vitb_box_noisy_s2,box_noisy,2,100,0.8583,0.2071,0.7905,0.9337,0.8124,301.8865,0.9377,18,0.8877,57,0.7342,25
+E6_sam_vitb_point,point,0,100,0.5755,0.3727,0.4957,0.883,0.6015,302.854,0.4908,18,0.5933,57,0.5958,25
+E6_sam_vitb_boxpred_E5_segformer_b2_bcedice_s0,box_pred,0,100,0.8821,0.1604,0.8138,0.9262,0.8713,517.0669,0.8834,18,0.8899,57,0.8634,25
+E6_sam_vitb_boxpred_E5_segformer_b2_bcedice_s1,box_pred,1,100,0.8934,0.1416,0.8274,0.9419,0.8698,464.6187,0.8905,18,0.9063,57,0.8662,25
+E6_sam_vitb_boxpred_E5_segformer_b2_bcedice_s2,box_pred,2,100,0.8768,0.1759,0.8097,0.9207,0.8653,464.6,0.88,18,0.8789,57,0.8695,25
+E6_sam_vitb_boxpred_E2_unet_r34_bcedice_s2,box_pred,2,100,0.8671,0.1791,0.7958,0.8981,0.8631,484.5135,0.8325,18,0.8857,57,0.8495,25
+E6_sam_vitb_boxpred_E3_segformer_b2_pre_bcedice_s0,box_pred,0,100,0.8832,0.1559,0.8148,0.9241,0.8733,316.1953,0.8928,18,0.8863,57,0.8692,25
+E6_sam_vitb_boxpred_E4_segformer_scratch_bcedice_s0,box_pred,0,100,0.7962,0.2634,0.7193,0.8806,0.7624,328.1789,0.7608,18,0.85,57,0.699,25

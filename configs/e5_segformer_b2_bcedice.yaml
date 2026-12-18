@@ -1,0 +1,4 @@
+# E5 SegFormer-B2 pretrained, loss = bce_dice. Xem e5_segformer_b2_base.yaml.
+base: e5_segformer_b2_base.yaml
+exp: E5_segformer_b2_bcedice
+loss: bce_dice

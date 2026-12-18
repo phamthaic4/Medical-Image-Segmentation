@@ -1,0 +1,21 @@
+{
+  "checkpoint": "C:\\Users\\ADMIN\\Medical-Image-Segmentation\\runs\\E5_unet_r34_tversky_s1\\best.pth",
+  "checkpoint_sha256": "9e8847718b18701f3ece5bd60a4547e90e71dcaaf90726f57ec59185d74b8e9d",
+  "split": "test",
+  "threshold": 0.5,
+  "seed": 1,
+  "img_size": 256,
+  "epoch": 73,
+  "count": 100,
+  "metrics": {
+    "dice": 0.8966127821803093,
+    "iou": 0.8361993443965912,
+    "precision": 0.8949669954180718,
+    "recall": 0.9356767457723617,
+    "ms_per_image": 6.4038159999472555
+  },
+  "params": 24436369,
+  "timing": "forward only, batch latency divided by batch size; includes first-batch overhead",
+  "device": "cuda",
+  "amp": true
+}

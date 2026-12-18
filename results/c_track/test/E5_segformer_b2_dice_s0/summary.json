@@ -1,0 +1,21 @@
+{
+  "checkpoint": "C:\\Users\\ADMIN\\Medical-Image-Segmentation\\runs\\E5_segformer_b2_dice_s0\\best.pth",
+  "checkpoint_sha256": "7865c1833e904241f33349d9f1e66bc70d6b4230dc9783646e88b6c360807f44",
+  "split": "test",
+  "threshold": 0.5,
+  "seed": 0,
+  "img_size": 256,
+  "epoch": 34,
+  "count": 100,
+  "metrics": {
+    "dice": 0.8945540197938681,
+    "iou": 0.8314056695252657,
+    "precision": 0.9162932540103793,
+    "recall": 0.9072014918923378,
+    "ms_per_image": 30.675818000017898
+  },
+  "params": 27347393,
+  "timing": "forward only, batch latency divided by batch size; includes first-batch overhead",
+  "device": "cuda",
+  "amp": true
+}

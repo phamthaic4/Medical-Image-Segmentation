@@ -1,0 +1,8 @@
+{
+  "purpose": "Recover artifacts after original GPU runtime ended before download",
+  "split": "test",
+  "threshold": 0.5,
+  "img_size": 256,
+  "device": "cpu",
+  "no_training_or_tuning": true
+}

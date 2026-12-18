@@ -1,0 +1,6 @@
+# E1 (A phụ trách): U-Net tự cài (train từ đầu), BCE+Dice, aug basic (§5.1).
+# Chạy sau khi dò LR: python src/train.py --config configs/e1_unet.yaml --set seed=0 optim.lr=<LR_tot_nhat>
+base: base.yaml
+exp: E1_unet_scratch_bcedice
+model:
+  name: unet

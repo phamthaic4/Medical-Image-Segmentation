@@ -1,0 +1,4 @@
+# E5 SegFormer-B2 pretrained, loss = tversky. Xem e5_segformer_b2_base.yaml.
+base: e5_segformer_b2_base.yaml
+exp: E5_segformer_b2_tversky
+loss: tversky
