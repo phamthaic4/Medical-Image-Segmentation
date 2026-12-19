@@ -41,10 +41,11 @@ wandb/
 # results/*.csv
 # results/figures/
 
-# Local Kaggle upload/download bundles
+# Local Kaggle upload/download & Overleaf bundles
 kaggle_code_bundle.zip
 a_track_results.zip
 a_track_checkpoints.zip
+overleaf_final_report.zip
 
 # Thư mục gom file để build Docker Space (scripts/deploy_space.py --stage-only)
 /build/
